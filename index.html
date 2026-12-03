@@ -1484,7 +1484,7 @@ function docE(t,c){
   const fillH = 2;
   body += `<tr class="e-fill">${"<td style=\"height:"+fillH+"mm\">&nbsp;</td>" + "<td>&nbsp;</td>".repeat(8)}</tr>`;
 
-  return `<div class="page landscape-layout encl-page${n>=2?" e-tight":""}${n>=3?" e-t3":""}" data-fmt="encl-v2">
+  return `<div class="page landscape-layout encl-page${n>=2?" e-tight":""}${n>=3?" e-t3":""}" data-fmt="encl-v3">
     <div class="e-encl"><span>Enclosure &ndash; &lsquo;E&rsquo;</span></div>
     <div class="e-title">Nomination for Payment of Life Time Arrear of Pension</div>
     <div class="e-sub">(To be furnished by the Employee)</div>
@@ -1554,19 +1554,19 @@ function docD(t,c){
   for(let i=0;i<n;i++){
     const a = alts[i], first = i===0;
     body += `<tr>`
-      + `<td>${first ? `${enclEsc(nom.name)}<br><span class="e-ad">${enclEsc(nom.addr)}</span>` : "&nbsp;"}</td>`
+      + `<td>${first ? `<strong>(1)</strong> ${enclEsc(nom.name)}<br><span class="e-ad">${enclEsc(nom.addr)}</span>` : "&nbsp;"}</td>`
       + `<td class="e-c">${first ? enclCell(nom.rel) : "&nbsp;"}</td>`
-      + `<td class="e-c">${first ? enclCell(age) : "&nbsp;"}</td>`
+      + `<td class="e-c">${first ? `${enclCell(age)}<br><span class="e-ad">[DOB: ${enclEsc(fmtDate(nom.dob,"dd-mm-yyyy"))}]</span>` : "&nbsp;"}</td>`
       + `<td class="e-c">${first ? "100%" : "&nbsp;"}</td>`
       + `<td class="e-c">${first ? ENCL_CONTINGENCY : "&nbsp;"}</td>`
-      + `<td>${a ? `${enclEsc(a.name)}, ${enclEsc(proper(t.selfSpouseAddress))}, ${enclEsc(a.rel)}` : "&nbsp;"}</td>`
+      + `<td>${a ? `<strong>(${i+1})</strong> ${enclEsc(a.name)}<br><span class="e-ad">${enclEsc(proper(t.selfSpouseAddress))}, ${enclEsc(upper(a.rel))} [DOB: ${enclEsc(fmtDate(a.dob,"dd-mm-yyyy"))}] [${a.pct}%]</span>` : "&nbsp;"}</td>`
       + `<td class="e-c e-rsp">${a ? a.pct+"%" : "&nbsp;"}</td>`
       + `</tr>`;
   }
   const fillH = Math.max(2, 22 - 10*(n-1));
   body += `<tr class="e-fill"><td style="height:${fillH}mm">&nbsp;</td>${"<td>&nbsp;</td>".repeat(5)}<td class="e-rsp">&nbsp;</td></tr>`;
 
-  return `<div class="page landscape-layout encl-page" data-fmt="encl-v2">
+  return `<div class="page landscape-layout encl-page" data-fmt="encl-v3">
     <div class="e-encl"><span>Enclosure &ndash; &lsquo;D&rsquo;</span></div>
     <div class="e-title">Nomination for Payment of Death-Cum-Retirement Gratuity</div>
     <div class="e-sub">(To be furnished by the Employee)</div>
@@ -2711,7 +2711,7 @@ function renderDocs(){
   const activeRenderer = DOC_RENDERERS[activeDoc];
   let edited = DOC_EDITS[docKey()];
   /* Enclosure D/E: ignore edits saved from the older (non-format) layout */
-  if(edited && (activeDoc==="D" || activeDoc==="E") && edited.indexOf('data-fmt="encl-v2"') < 0) edited = null;
+  if(edited && (activeDoc==="D" || activeDoc==="E") && edited.indexOf('data-fmt="encl-v3"') < 0) edited = null;
   let html = edited || (activeRenderer ? activeRenderer(current, c) : "");
   const fonts = ["Times New Roman","Arial","Calibri","Cambria","Georgia","Verdana","Tahoma","Trebuchet MS","Courier New","Nirmala UI","Segoe UI","Garamond","Bookman Old Style","Century Gothic"];
   const sizes = [8,9,10,11,12,13,14,16,18,20,22,24,28,32,36,48];
