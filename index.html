@@ -83,7 +83,7 @@
   /* ---------- Printable page (A4 Strict Layout Controls) ---------- */
   @page { size: A4 portrait; margin: 14mm 15mm; }
   @page portrait-page-setting { size: A4 portrait; margin: 14mm 15mm; }
-  @page landscape-page-setting { size: A4 landscape; margin: 12mm 12mm; }
+  @page landscape-page-setting { size: A4 landscape; margin: 10mm 12mm; }
 
   .page{background:var(--paper);width:210mm;min-height:296mm;margin:0 auto;padding:16mm 16mm 14mm;box-shadow:0 4px 12px rgba(0,0,0,0.3);font-family:"Times New Roman",Georgia,serif;font-size:11.5pt;line-height:1.45;color:#111;position:relative;}
   
@@ -304,6 +304,69 @@
   .page td,.page th{min-width:12px;}
   .page ul,.page ol{margin:0 0 3mm;padding-left:22px;}
   .page .lh-page-note{display:none;}
+
+
+  /* ---------- Enclosure D & E — exact government format (layout v2) ---------- */
+  .page.encl-page{font-family:"Times New Roman",Times,serif !important;font-size:9pt !important;line-height:1.2 !important;color:#000;padding:9mm 12mm 7mm !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .page.encl-page div{margin:0;text-align:left;}
+  .page.encl-page .e-encl{text-align:right;font-weight:bold;font-size:11pt;margin-bottom:1mm;}
+  .page.encl-page .e-encl span{border-bottom:1.5px solid #000;padding-bottom:.3mm;}
+  .page.encl-page .e-title{text-align:center;font-size:11.5pt;}
+  .page.encl-page .e-sub{text-align:center;font-size:10pt;margin-bottom:1.5mm;}
+  .page.encl-page .e-ln{display:flex;align-items:flex-end;gap:1.5mm;}
+  .page.encl-page .e-lb{white-space:nowrap;}
+  .page.encl-page .e-dl{flex:1;border-bottom:1px dotted #000;padding:0 1.5mm;min-height:1.2em;}
+  .page.encl-page .e-ul{display:inline-block;border-bottom:1px solid #000;vertical-align:bottom;min-height:1.2em;}
+  .page.encl-page .e-dots{display:inline-block;border-bottom:1px dotted #000;vertical-align:bottom;min-height:1.2em;}
+  .page.encl-page .e-hg{display:grid;grid-template-columns:44% 27% 29%;row-gap:.4mm;align-items:end;}
+  .page.encl-page .e-hg .g1{grid-column:1;} .page.encl-page .e-hg .g2{grid-column:2;} .page.encl-page .e-hg .g3{grid-column:3;}
+  .page.encl-page .e-hg .r1{grid-row:1;} .page.encl-page .e-hg .r2{grid-row:2;} .page.encl-page .e-hg .r3{grid-row:3;}
+  .page.encl-page .e-hg .r4{grid-row:4;} .page.encl-page .e-hg .r5{grid-row:5;} .page.encl-page .e-hg .r6{grid-row:6;}
+  .page table.encl-tbl{width:100% !important;table-layout:fixed !important;border-collapse:collapse;margin:1.2mm 0 0 !important;font-size:8.5pt;}
+  .page table.encl-tbl th,.page table.encl-tbl td{border:0 !important;background:none !important;padding:.8mm 1.4mm;font-weight:normal;text-align:left;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere;}
+  .page table.encl-tbl tr.e-h th{text-align:center;vertical-align:middle;font-size:8pt;line-height:1.15;border-top:1.6px solid #000 !important;padding:1mm .7mm .8mm;overflow-wrap:normal;word-break:normal;}
+  .page table.encl-tbl tr.e-h th.e-sm{font-size:7.5pt;}
+  .page.encl-page.e-tight table.encl-tbl .e-ad{font-size:7.5pt;}
+  .page.encl-page.e-tight .e-ack{margin-top:1mm;}
+  .page.encl-page.e-tight{line-height:1.12 !important;}
+  .page.encl-page.e-tight .e-sub{margin-bottom:.5mm;}
+  .page.encl-page.e-tight .e-hg{row-gap:0;}
+  .page.encl-page.e-tight .e-ad2{font-size:8pt;}
+  .page.encl-page.e-tight .e-foot{margin-top:.5mm;}
+  .page.encl-page.e-tight tr.e-fill td{height:0 !important;padding:0 !important;line-height:.5;}
+  .page.encl-page.e-tight .e-gap{margin-top:.5mm;}
+  .page table.encl-tbl tr.e-n td{text-align:center;font-size:8.5pt;border-top:1.3px solid #000 !important;border-bottom:1.6px solid #000 !important;padding:.3mm 1mm;}
+  .page table.encl-tbl tbody td{border-left:1.2px solid #000 !important;}
+  .page table.encl-tbl tbody td:first-child{border-left:0 !important;}
+  .page table.encl-tbl tbody tr:last-child td{border-bottom:1.6px solid #000 !important;}
+  .page table.encl-tbl td.e-c{text-align:center;}
+  .page table.encl-tbl .e-ad{font-size:8pt;}
+  .page table.encl-tbl .e-rs{display:flex;justify-content:space-between;padding:1mm 3mm 0 1mm;}
+  .page table.encl-tbl td.e-rsp{position:relative;}
+  .page table.encl-tbl td.e-rsp::after{content:"";position:absolute;top:0;bottom:0;left:72%;border-left:1.2px solid #000;}
+  .page.encl-page .e-foot{display:flex;justify-content:space-between;margin-top:1.5mm;}
+  .page.encl-page .e-fl{width:42%;} .page.encl-page .e-fm{width:22%;margin-top:0;} .page.encl-page .e-fr{width:36%;margin-top:0;}
+  .page.encl-page .e-gap{margin-top:1.5mm;}
+  .page.encl-page .e-ack{margin-top:2mm;}
+  .page.encl-page .e-foot2{display:flex;justify-content:space-between;margin-top:1.5mm;}
+  .page.encl-page .e-fl2{width:42%;} .page.encl-page .e-fm2{width:22%;} .page.encl-page .e-fr2{width:36%;}
+  .page.encl-page .e-ad2{font-size:8.5pt;}
+  .page.encl-page .d-para{text-align:justify;text-indent:12mm;margin:0 0 1.5mm;font-size:10pt;line-height:1.3;}
+  .page.encl-page .d-foot{margin-top:2mm;}
+  .page.encl-page .d-l{margin:1.2mm 0;}
+  .page.encl-page .d-row{display:flex;justify-content:space-between;align-items:flex-end;}
+  .page.encl-page .d-w{display:flex;gap:2mm;align-items:flex-end;margin-top:2.5mm;}
+  .page.encl-page .d-sig{border-top:1px solid #000;padding-top:.6mm;text-align:center;min-width:62mm;}
+  .page.encl-page .d-sig1{margin-bottom:1mm;}
+  .page.encl-page .d-notes{display:flex;gap:3mm;margin-top:2mm;font-size:9pt;}
+  .page.encl-page .d-nl>div{display:flex;gap:3mm;}
+  .page.encl-page .d-nl>div>span:first-child{width:6mm;flex:none;}
+  .page.encl-page .d-row2{margin-top:1mm;}
+  @media print{
+    .page.encl-page{padding:0 !important;font-size:9pt !important;break-inside:avoid;page-break-inside:avoid;}
+    .page table.encl-tbl{table-layout:fixed !important;}
+    .page table.encl-tbl tr{page-break-inside:avoid;}
+  }
 
   /* ---------- Collection Inbox (Apps Script) ---------- */
   .modal-box.wide{max-width:760px;max-height:88vh;display:flex;flex-direction:column;}
@@ -1367,118 +1430,109 @@ function primaryNominee(t){
           rel:proper(t.spouseRelation), dob:t.spouseDob};
 }
 
+/* =========================================================================
+   ENCLOSURE 'E' and 'D' — exact government format (layout v2)
+   Only the printed wording of the form is used; data goes into the blanks.
+   ========================================================================= */
+function enclEsc(s){ return escapeHtml(s===undefined||s===null ? "" : String(s).trim()); }
+function enclCell(v){ const s = enclEsc(v); return s || "&nbsp;"; }
+function enclLn(label, val, style){
+  return `<div class="e-ln"${style?` style="${style}"`:""}><span class="e-lb">${label}</span><span class="e-dl">${enclCell(val)}</span></div>`;
+}
+function enclNominees(t){
+  const list = [1,2,3].map(n => t["child"+n+"Name"]
+    ? {name:proper(t["child"+n+"Name"]), rel:proper(t["child"+n+"Relation"]), dob:t["child"+n+"Dob"], share:t["child"+n+"GratuityShare"]}
+    : null).filter(Boolean);
+  const any = list.some(a => a.share!==undefined && a.share!==null && a.share!=="");
+  const base = list.length ? Math.floor(100/list.length) : 0;
+  const rem = list.length ? 100 - base*list.length : 0;
+  list.forEach((a,i)=>{ a.pct = any ? (Number(a.share)||0) : base + (i<rem ? 1 : 0); });
+  return list;
+}
+const ENCL_CONTINGENCY = "Death, Divorce, Remarriage or Insanity";
+
 function docE(t,c){
   const nom = primaryNominee(t);
-  const alternates = [
-    t.child1Name ? {name:proper(t.child1Name), rel:proper(t.child1Relation), dob:t.child1Dob, share:t.child1GratuityShare} : null,
-    t.child2Name ? {name:proper(t.child2Name), rel:proper(t.child2Relation), dob:t.child2Dob, share:t.child2GratuityShare} : null,
-    t.child3Name ? {name:proper(t.child3Name), rel:proper(t.child3Relation), dob:t.child3Dob, share:t.child3GratuityShare} : null
-  ].filter(Boolean);
-  
-  const rowCount = Math.max(alternates.length, 1);
-  const anyShareEntered = alternates.some(a => a.share!==undefined && a.share!==null && a.share!=="");
-  const equalShare = alternates.length ? Math.round(100/alternates.length) : 100;
-  const rows = [];
-  
-  const isSpouseMinor = (!nom.self && nom.dob) ? (dateDiffY(toDate(nom.dob), c.dor) < 18) : false;
-
-  for(let i=0; i<rowCount; i++){
-    const alt = alternates[i];
-    const sharePct = alt ? (anyShareEntered ? (Number(alt.share)||0) : equalShare) : 0;
-    const altAge = alt && alt.dob ? dateDiffY(toDate(alt.dob), c.dor) : 0;
-    const isAltMinor = alt && alt.dob && (Number(altAge) < 18);
-    
-    let row = "<tr>";
-    if(i===0){
-      row += `<td rowspan="${rowCount}" style="width:16%;"><strong>(1)</strong> ${blank(nom.name)}<br><span style="font-size:8.5pt;">${blank(nom.addr)}</span></td>`;
-      row += `<td rowspan="${rowCount}" style="width:8%;" class="center">${blank(nom.rel)}</td>`;
-      row += `<td rowspan="${rowCount}" style="width:12%;" class="center">${blank(fmtDate(nom.dob,"dd-mm-yyyy"))}<br><span style="font-size:8pt;">[${dobInWords(nom.dob)}]</span></td>`;
-      row += `<td rowspan="${rowCount}" style="width:10%;" class="center">${isSpouseMinor ? "Guardian details required" : "N.A."}</td>`;
-    }
-    
-    let altNameCell = "";
-    if (alt) {
-      altNameCell = `<strong>(${i+1})</strong> ${blank(alt.name)}<br><span style="font-size:8.5pt;">${blank(proper(t.selfSpouseAddress))}, ${upper(alt.rel)} [DOB: ${blank(fmtDate(alt.dob,"dd-mm-yyyy"))}] [${sharePct}%]</span>`;
-    }
-    
-    row += `<td style="width:18%;">${altNameCell}</td>`;
-    row += `<td style="width:8%;" class="center">${alt ? blank(proper(alt.rel)) : ""}</td>`;
-    row += `<td style="width:8%;" class="center">${alt ? (isAltMinor ? "" : "N.A.") : ""}</td>`;
-    row += `<td style="width:10%;" class="center">${alt ? (isAltMinor ? "" : "N.A.") : ""}</td>`;
-    if(i===0){
-      row += `<td rowspan="${rowCount}" style="width:10%;" class="center">Death, Divorce, Remarriage or Insanity</td>`;
-    }
-    row += "</tr>";
-    rows.push(row);
+  const alts = enclNominees(t);
+  const n = Math.max(alts.length,1);
+  const pName = upper(t.staffName);
+  const pAddr = proper(t.selfSpouseAddress);
+  const hoiAddr = [proper(t.schoolName), proper(t.schoolAddress)].filter(Boolean).join(", ");
+  let body = "";
+  for(let i=0;i<n;i++){
+    const a = alts[i], first = i===0;
+    const minor = a && a.dob && dateDiffY(toDate(a.dob), c.dor) < 18;
+    body += `<tr>`
+      + `<td>${first ? `${enclEsc(nom.name)}<br><span class="e-ad">${enclEsc(nom.addr)}</span>` : "&nbsp;"}</td>`
+      + `<td class="e-c">${first ? enclCell(nom.rel) : "&nbsp;"}</td>`
+      + `<td class="e-c">${first ? enclCell(fmtDate(nom.dob,"dd-mm-yyyy")) : "&nbsp;"}</td>`
+      + `<td>&nbsp;</td>`
+      + `<td>${a ? `${enclEsc(a.name)}<br><span class="e-ad">${enclEsc(pAddr)}</span>` : "&nbsp;"}</td>`
+      + `<td class="e-c">${a ? enclCell(a.rel) : "&nbsp;"}</td>`
+      + `<td class="e-c">${minor ? enclCell(fmtDate(a.dob,"dd-mm-yyyy")) : "&nbsp;"}</td>`
+      + `<td>&nbsp;</td>`
+      + `<td class="e-c">${first ? ENCL_CONTINGENCY : "&nbsp;"}</td>`
+      + `</tr>`;
   }
+  const fillH = 2;
+  body += `<tr class="e-fill">${"<td style=\"height:"+fillH+"mm\">&nbsp;</td>" + "<td>&nbsp;</td>".repeat(8)}</tr>`;
 
-  return `<div class="page landscape-layout">
-    <div style="font-family:'Times New Roman', Georgia, serif; font-size:10.5pt; line-height:1.4;">
-      <div style="text-align:right; font-weight:bold; font-size:11pt; margin-bottom:5px;">ENCLOSURE - 'E'</div>
-      <h2 class="doc-title" style="margin: 0 0 2px 0; font-size:13pt;">NOMINATION FOR PAYMENT OF LIFE TIME ARREAR OF PENSION.</h2>
-      <h3 class="doc-sub" style="margin: 0 0 10px 0; font-weight:normal; font-size:10.5pt;">(To be furnished by the Employee)</h3>
-      
-      <p style="margin-bottom:4px;">Pension Disbursing Authority / HOI</p>
-      <p style="margin-bottom:4px;">Name of Bank / Treasury / Accountant General, West Bengal: <strong>${upper(blank(t.treasury))}</strong></p>
-      <p style="margin-bottom:12px;">(Place): <strong>${upper(blank(t.treasury))}</strong></p>
-      
-      <p style="margin-bottom:12px;">I <strong class="blank" style="min-width:350px;">${upper(blank(t.staffName))}</strong> (Name of the pensioner in Capital letters) hereby nominate the person named below under rule 5 of the Payment of Arrear of Pension (Nomination) Rules, 1986.</p>
-      
-      <table class="pension-table" style="width:100%; margin-bottom:15px;">
-        <thead>
-          <tr>
-            <th>Name and address of nominees</th>
-            <th>Relationship with pensioner</th>
-            <th>Date of Birth</th>
-            <th>If nominee is minor name and address of person who may receive the said pension during the nominee's minority</th>
-            <th>Name and address of other nominee in case the nominee under Col. (1) predeceases the pensioner</th>
-            <th>Relationship with pensioner</th>
-            <th>Date of Birth If the other nominee is minor</th>
-            <th>Name and address of person who may receive the pension during the other nominee's minority</th>
-            <th>Contingency of happening of which nomination shall become invalid</th>
-          </tr>
-          <tr style="font-size:8.5pt;" class="center">
-            <td>(1)</td><td>(2)</td><td>(3)</td><td>(4)</td><td>(5)</td><td>(6)</td><td>(7)</td><td>(8)</td><td>(9)</td>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.join("")}
-        </tbody>
-      </table>
-      
-      <div style="display:flex; justify-content:space-between; margin-top:20px; align-items:flex-start;">
-        <div style="text-align:left; width:50%;">
-          <p style="margin-bottom:4px;">Place: ___________________________</p>
-          <p style="margin-bottom:15px;">Date: ___________________________</p>
-          <p style="margin-bottom:4px;">Witness: Signature, Name &amp; Address:</p>
-          <div style="border-bottom:1px solid #333; height:8mm; width:75mm; margin-bottom:8px;">1.</div>
-          <div style="border-bottom:1px solid #333; height:8mm; width:75mm; margin-bottom:20px;">2.</div>
-          <p style="font-weight:bold; margin-top:10px;">Signature of the HOI / Pension Disbursing Authority${hoiLine(t)}</p>
-        </div>
-        
-        <div style="text-align:right; width:45%; display:flex; flex-direction:column; align-items:flex-end;">
-          <div style="border-top:1px solid #111; width:75mm; text-align:center; padding-top:4px; margin-top:40px; font-weight:bold;">
-            Signature (or thumb impression if illiterate) and name of pensioner and address
-          </div>
-        </div>
+  return `<div class="page landscape-layout encl-page${n>=3?" e-tight":""}" data-fmt="encl-v2">
+    <div class="e-encl"><span>Enclosure &ndash; &lsquo;E&rsquo;</span></div>
+    <div class="e-title">Nomination for Payment of Life Time Arrear of Pension</div>
+    <div class="e-sub">(To be furnished by the Employee)</div>
+
+    <div class="e-hg">
+      <div class="g1 r1">Pension disbursing Authority / Head of Office</div>
+      <div class="g1 r2">Name of the Bank/Treasury/Accountant General, West Bengal</div>
+      <div class="g3 r2">${enclLn("Bank","")}</div>
+      <div class="g1 r3">${enclLn("Place", upper(t.treasury), "max-width:150mm")}</div>
+      <div class="g2 r3">(Treasury)</div>
+      <div class="g1 r4">${enclLn("I", pName, "max-width:150mm")}</div>
+      <div class="g2 r4">hereby nominate the person named below</div>
+      <div class="g3 r4">${enclLn("Branch","")}</div>
+      <div class="g1 r5">(Name of the Pensioner in capital letters)</div>
+      <div class="g1 r6">under rule 5 of the Payment of Arrear of Pension (Nomination) Rules, 1986.</div>
+      <div class="g3 r6">${enclLn("A/c. No","")}</div>
+    </div>
+
+    <table class="encl-tbl">
+      <colgroup><col style="width:18%"><col style="width:7%"><col style="width:6.5%"><col style="width:11.5%"><col style="width:22%"><col style="width:7%"><col style="width:7%"><col style="width:12.5%"><col style="width:8.5%"></colgroup>
+      <thead>
+        <tr class="e-h">
+          <th>Name and address of nominees</th>
+          <th>Relationship with pensioner</th>
+          <th>Date of Birth</th>
+          <th>If nominee is minor, name and address of persons who may receive the said pension during the nominee&rsquo;s minority</th>
+          <th>Name and address of other nominee in case the nominee under Col. (1) predeceases the pensioner</th>
+          <th>Relationship with pensioner</th>
+          <th>Date of Birth if the other nominee is minor</th>
+          <th>Name and address of person who may receive the pension during the other nominee&rsquo;s minority</th>
+          <th class="e-sm">Contingency on happening of which nomination shall become invalid</th>
+        </tr>
+        <tr class="e-n"><td>(1)</td><td>(2)</td><td>(3)</td><td>(4)</td><td>(5)</td><td>(6)</td><td>(7)</td><td>(8)</td><td>(9)</td></tr>
+      </thead>
+      <tbody>${body}</tbody>
+    </table>
+
+    <div class="e-foot">
+      <div class="e-fl">
+        <div>Place :</div>
+        <div>Witness : Signature, Name &amp; Address :</div>
+        <div class="e-gap">Signature of the Pension Disbursing<br>Authority/Head of Office</div>
       </div>
-      
-      <div style="border-top:1px dashed #000; margin-top:20px; padding-top:10px;">
-        <p style="font-weight:bold; margin-bottom:4px;">Acknowledgement to be sent by the HOI / Pension Disbursing Authority</p>
-        <p>Certified that application/nomination has been received from ${MrMrs(t.gender)} <strong class="blank" style="min-width:250px;">${upper(blank(t.staffName))}</strong> (Name of Pensioner) whose address is _________________________________________________.</p>
-        
-        <div style="display:flex; justify-content:space-between; margin-top:20px;">
-          <div>
-            Place ___________________________<br><br>
-            Date ___________________________
-          </div>
-          <div style="text-align:center; width:70mm;">
-            <div style="border-top:1px solid #111; padding-top:4px; font-weight:bold; font-size:10pt;">
-              Signature of the HOI / Pension Disbursing Authority${hoiLine(t)}<br>
-              Full Address: ___________________________
-            </div>
-          </div>
-        </div>
+      <div class="e-fm">Date :</div>
+      <div class="e-fr">Signature (or thumb impression of illiterate) and name of pensioner and address<br><span class="e-ad2">${enclEsc(pName)}<br>${enclEsc(pAddr)}</span></div>
+    </div>
+
+    <div class="e-ack">
+      <div>Acknowledgement to be sent by the<br>Pension Disbursing Authority/Head of Office</div>
+      ${enclLn("Certified that application / nomination has been received from Shri / Smt.", pName)}
+      ${enclLn("Whose address is", pAddr)}
+      <div class="e-foot2">
+        <div class="e-fl2"><div>Place :</div></div>
+        <div class="e-fm2">Date :</div>
+        <div class="e-fr2">(Name of Pensioner)<br>Signature of the Pension Disbursing Authority<br>Head of Office<br>Full Address : <span class="e-ad2">${enclEsc(hoiAddr)}</span></div>
       </div>
     </div>
   </div>`;
@@ -1486,102 +1540,72 @@ function docE(t,c){
 
 function docD(t,c){
   const nom = primaryNominee(t);
-  const alternates = [
-    t.child1Name ? {name:proper(t.child1Name), rel:proper(t.child1Relation), dob:t.child1Dob, share:t.child1GratuityShare} : null,
-    t.child2Name ? {name:proper(t.child2Name), rel:proper(t.child2Relation), dob:t.child2Dob, share:t.child2GratuityShare} : null,
-    t.child3Name ? {name:proper(t.child3Name), rel:proper(t.child3Relation), dob:t.child3Dob, share:t.child3GratuityShare} : null
-  ].filter(Boolean);
-
-  const rowCount = Math.max(alternates.length, 1);
-  const anyShareEntered = alternates.some(a => a.share!==undefined && a.share!==null && a.share!=="");
-  const equalShare = alternates.length ? Math.round(100/alternates.length) : 100;
-  const rows = [];
-
-  const spouseAge = nom.dob ? ageString(nom.dob, c.dor) : "";
-
-  for(let i=0; i<rowCount; i++){
-    const alt = alternates[i];
-    const sharePct = alt ? (anyShareEntered ? (Number(alt.share)||0) : equalShare) : 0;
-    
-    let row = "<tr>";
-    if(i===0){
-      row += `<td rowspan="${rowCount}" style="width:22%;"><strong>(1)</strong> ${blank(nom.name)}<br><span style="font-size:8.5pt;">${blank(nom.addr)}</span></td>`;
-      row += `<td rowspan="${rowCount}" style="width:10%;" class="center">${blank(nom.rel)}</td>`;
-      row += `<td rowspan="${rowCount}" style="width:12%;" class="center">${spouseAge ? `${spouseAge} Y+` : ""}<br><span style="font-size:8pt;">[DOB: ${blank(fmtDate(nom.dob,"dd-mm-yyyy"))}]</span></td>`;
-      row += `<td rowspan="${rowCount}" style="width:10%;" class="center">100%</td>`;
-      row += `<td rowspan="${rowCount}" style="width:12%;" class="center">Death, Divorce, Remarriage or Insanity</td>`;
-    }
-    
-    let altNameCell = "";
-    if(alt) {
-      altNameCell = `<strong>(${i+1})</strong> ${blank(alt.name)}<br><span style="font-size:8.5pt;">${blank(proper(t.selfSpouseAddress))}, ${upper(alt.rel)} [DOB: ${blank(fmtDate(alt.dob,"dd-mm-yyyy"))}]</span>`;
-    }
-    
-    row += `<td style="width:24%;">${altNameCell}</td>`;
-    row += `<td style="width:10%;" class="center">${alt ? `${sharePct}%` : ""}</td>`;
-    row += "</tr>";
-    rows.push(row);
+  const alts = enclNominees(t);
+  const n = Math.max(alts.length,1);
+  const age = nom.dob ? ageString(nom.dob, c.dor) : "";
+  let body = "";
+  for(let i=0;i<n;i++){
+    const a = alts[i], first = i===0;
+    body += `<tr>`
+      + `<td>${first ? `${enclEsc(nom.name)}<br><span class="e-ad">${enclEsc(nom.addr)}</span>` : "&nbsp;"}</td>`
+      + `<td class="e-c">${first ? enclCell(nom.rel) : "&nbsp;"}</td>`
+      + `<td class="e-c">${first ? enclCell(age) : "&nbsp;"}</td>`
+      + `<td class="e-c">${first ? "100%" : "&nbsp;"}</td>`
+      + `<td class="e-c">${first ? ENCL_CONTINGENCY : "&nbsp;"}</td>`
+      + `<td>${a ? `${enclEsc(a.name)}, ${enclEsc(proper(t.selfSpouseAddress))}, ${enclEsc(a.rel)}` : "&nbsp;"}</td>`
+      + `<td class="e-c e-rsp">${a ? a.pct+"%" : "&nbsp;"}</td>`
+      + `</tr>`;
   }
+  const fillH = Math.max(2, 22 - 10*(n-1));
+  body += `<tr class="e-fill"><td style="height:${fillH}mm">&nbsp;</td>${"<td>&nbsp;</td>".repeat(5)}<td class="e-rsp">&nbsp;</td></tr>`;
 
-  return `<div class="page landscape-layout">
-    <div style="font-family:'Times New Roman', Georgia, serif; font-size:10.5pt; line-height:1.45;">
-      <div style="text-align:right; font-weight:bold; font-size:11pt; margin-bottom:5px;">ENCLOSURE - 'D'</div>
-      <h2 class="doc-title" style="margin: 0 0 2px 0; font-size:13pt;">NOMINATION FOR PAYMENT OF DEATH-CUM-RETIREMENT GRATUITY</h2>
-      <h3 class="doc-sub" style="margin: 0 0 12px 0; font-weight:normal; font-size:10.5pt;">(To be furnished by the Employee)</h3>
-      
-      <p style="text-align:justify; margin-bottom:12px;">
-        I hereby nominate the person mentioned below, who are members of my family, and confer on them the right to receive, to the extent specified below, any gratuity that may be sanctioned by Government in the event of my death while in service and the right to receive on my death, to the extent specified below, any gratuity which having became admissible to me on retirement my remain unpaid at my death:
-      </p>
+  return `<div class="page landscape-layout encl-page" data-fmt="encl-v2">
+    <div class="e-encl"><span>Enclosure &ndash; &lsquo;D&rsquo;</span></div>
+    <div class="e-title">Nomination for Payment of Death-Cum-Retirement Gratuity</div>
+    <div class="e-sub">(To be furnished by the Employee)</div>
+    <div class="d-para">I hereby nominate the person mentioned below, who are members of my family, and confer on them the right to receive, to the extent specified below, any gratuity that may be sanctioned by Government in the event of my death while in service and the right to receive on my death, to the extent specified below, any gratuity which having become admissible to me on retirement may remain unpaid at my death :</div>
 
-      <table class="pension-table" style="width:100%; margin-bottom:15px;">
-        <thead>
-          <tr>
-            <th>Name and Address of Nominees</th>
-            <th>Relationship with employee</th>
-            <th>Age</th>
-            <th>Amount of share of gratuity payable to each</th>
-            <th>Contingencies on the happening of which the nomination shall become invalid</th>
-            <th>Name, address and relationship of the person of persons, if any, to whom the right conferred on the nominees shall pass in the event of the nominee pre-deceasing the employee or the nominee dying after the death of the employee but before receiving payment</th>
-            <th>Amount of share of gratuity payable to each</th>
-          </tr>
-          <tr style="font-size:8.5pt;" class="center">
-            <td>(1)</td><td>(2)</td><td>(3)</td><td>(4)</td><td>(5)</td><td>(6)</td><td>(7)</td>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows.join("")}
-        </tbody>
-      </table>
+    <table class="encl-tbl d-tbl">
+      <colgroup><col style="width:24%"><col style="width:10%"><col style="width:6%"><col style="width:10%"><col style="width:12%"><col style="width:26%"><col style="width:12%"></colgroup>
+      <thead>
+        <tr class="e-h">
+          <th>Name and address of nominees</th>
+          <th>Relationship with employee</th>
+          <th>Age</th>
+          <th>Amount of Share of gratuity payable to each</th>
+          <th>Contingencies on the happening of which the nomination shall become invalid</th>
+          <th>Name, address and relationship of the person or persons, if any, to whom the right conferred on the nominee shall pass in the event of the nominee pre-deceasing the employee or the nominee dying after the death of the employee but before receiving payment of the gratuity</th>
+          <th>Amount of share of gratuity payable to each<div class="e-rs"><span>Rs.</span><span>P.</span></div></th>
+        </tr>
+        <tr class="e-n"><td>(1)</td><td>(2)</td><td>(3)</td><td>(4)</td><td>(5)</td><td>(6)</td><td>(7)</td></tr>
+      </thead>
+      <tbody>${body}</tbody>
+    </table>
 
-      <p style="margin-bottom:12px;">*The nomination supersedes the nomination made by me earlier on ____________________ which stands cancelled.</p>
-      
-      <p style="margin-bottom:20px;">Dated this ____________________ day of ____________________ 20____ at ____________________</p>
-
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:25px;">
-        <div style="width:50%;">
-          <p style="margin-bottom:4px;">Witness to Signature :</p>
-          <div style="border-bottom:1px solid #333; height:8mm; width:70mm; margin-bottom:6px;">(1) _____________________________________</div>
-          <div style="border-bottom:1px solid #333; height:8mm; width:70mm; margin-bottom:15px;">(2) _____________________________________</div>
-          
-          <div style="font-size:8.5pt; line-height:1.3; color:#222; margin-top:15px;">
-            <strong>Note:</strong><br>
-            (1) The employee shall draw lines across the blank space below the last entry to prevent the insertion of any name after he has signed.<br>
-            (2) Fourth column should be filled in so as to cover the whole amount of gratuity.<br>
-            (3) The amount/share of gratuity shown in last column to cover the whole amount/share payable to the original nominee.<br>
-            *Strike out, if not applicable
-          </div>
+    <div class="d-foot">
+      <div class="d-l">This nomination supersedes the nomination made by me earlier on <span class="e-ul" style="width:48mm">&nbsp;</span> which stands cancelled.</div>
+      <div class="d-l">Dated this <span class="e-ul" style="width:38mm">&nbsp;</span> day of <span class="e-ul" style="width:34mm">&nbsp;</span> 20 <span class="e-ul" style="width:26mm">&nbsp;</span> at <span class="e-ul" style="width:52mm">&nbsp;</span></div>
+      <div class="d-row">
+        <div class="d-wit">
+          <div>Witness to Signature :</div>
+          <div class="d-w"><span>(1)</span><span class="e-ul" style="width:58mm">&nbsp;</span></div>
+          <div class="d-w"><span>(2)</span><span class="e-ul" style="width:58mm">&nbsp;</span></div>
         </div>
-        
-        <div style="width:45%; text-align:right; display:flex; flex-direction:column; align-items:flex-end;">
-          <div style="border-top:1px solid #111; width:65mm; text-align:center; padding-top:4px; margin-bottom:40px; font-weight:bold;">
-            (Signature of Employee)
-          </div>
-          <div style="border-top:1px solid #111; width:65mm; text-align:center; padding-top:4px; font-weight:bold;">
-            Signature of the HOI (Office Seal)${hoiLine(t)}
-          </div>
+        <div class="d-sig d-sig1">Signature of Employee</div>
+      </div>
+      <div class="d-notes">
+        <div class="d-nt">Note :</div>
+        <div class="d-nl">
+          <div><span>(1)</span><span>The employee shall draw lines across the blank space below the last entry to prevent the insertion of any name after he has signed.</span></div>
+          <div><span>(2)</span><span>Fourth column should be filled in so as to cover the whole amount of gratuity.</span></div>
+          <div><span>(3)</span><span>The amount / share of gratuity shown in last column to cover the whole amount / share payable to the original nominee.</span></div>
+          <div><span></span><span>* Strike out, if not applicable.</span></div>
         </div>
       </div>
-      <p style="margin-top:10px; font-size:10pt;">Date : ___________________</p>
+      <div class="d-row d-row2">
+        <div>Date : <span class="e-dots" style="width:52mm">&nbsp;</span></div>
+        <div class="d-sig">Signature of Head of Office (Office Seal)</div>
+      </div>
     </div>
   </div>`;
 }
@@ -2678,7 +2702,9 @@ function renderDocs(){
   if(!visibleDocs(current).some(d=>d.id===activeDoc)) activeDoc = "COVER";
   const c = compute(current);
   const activeRenderer = DOC_RENDERERS[activeDoc];
-  const edited = DOC_EDITS[docKey()];
+  let edited = DOC_EDITS[docKey()];
+  /* Enclosure D/E: ignore edits saved from the older (non-format) layout */
+  if(edited && (activeDoc==="D" || activeDoc==="E") && edited.indexOf('data-fmt="encl-v2"') < 0) edited = null;
   let html = edited || (activeRenderer ? activeRenderer(current, c) : "");
   const fonts = ["Times New Roman","Arial","Calibri","Cambria","Georgia","Verdana","Tahoma","Trebuchet MS","Courier New","Nirmala UI","Segoe UI","Garamond","Bookman Old Style","Century Gothic"];
   const sizes = [8,9,10,11,12,13,14,16,18,20,22,24,28,32,36,48];
@@ -2825,7 +2851,9 @@ function wFlush(){
   const pa = wArea();
   if(!pa || !editTouched) return;
   editTouched = false;
-  DOC_EDITS[editKey || docKey()] = pa.innerHTML;
+  const tmp = document.createElement("div"); tmp.innerHTML = pa.innerHTML;
+  tmp.querySelectorAll(".page").forEach(p=>{ p.style.zoom = ""; p.removeAttribute("contenteditable"); p.removeAttribute("spellcheck"); if(!(p.getAttribute("style")||"").trim()) p.removeAttribute("style"); });
+  DOC_EDITS[editKey || docKey()] = tmp.innerHTML;
   if(!lsSet(LS_EDITS, DOC_EDITS)) wMsg("Edits kept for this session only (browser storage full).");
 }
 document.addEventListener("selectionchange", ()=>{
