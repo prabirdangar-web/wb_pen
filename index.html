@@ -328,6 +328,10 @@
   .page table.encl-tbl tr.e-h th.e-sm{font-size:7.5pt;}
   .page.encl-page.e-tight table.encl-tbl .e-ad{font-size:7.5pt;}
   .page.encl-page.e-tight .e-ack{margin-top:1mm;}
+  .page.encl-page.e-t3 .e-gap{margin-top:8mm !important;}
+  .page.encl-page.e-t3 .e-fr{padding-top:6mm !important;}
+  .page.encl-page.e-t3 .e-sp2{height:7mm !important;}
+  .page.encl-page.e-t3 table.encl-tbl .e-ad{font-size:7pt;}
   .page.encl-page.e-tight{line-height:1.12 !important;}
   .page.encl-page.e-tight .e-sub{margin-bottom:.5mm;}
   .page.encl-page.e-tight .e-hg{row-gap:0;}
@@ -1477,7 +1481,7 @@ function docE(t,c){
   const fillH = 2;
   body += `<tr class="e-fill">${"<td style=\"height:"+fillH+"mm\">&nbsp;</td>" + "<td>&nbsp;</td>".repeat(8)}</tr>`;
 
-  return `<div class="page landscape-layout encl-page${n>=3?" e-tight":""}" data-fmt="encl-v2">
+  return `<div class="page landscape-layout encl-page${n>=2?" e-tight":""}${n>=3?" e-t3":""}" data-fmt="encl-v2">
     <div class="e-encl"><span>Enclosure &ndash; &lsquo;E&rsquo;</span></div>
     <div class="e-title">Nomination for Payment of Life Time Arrear of Pension</div>
     <div class="e-sub">(To be furnished by the Employee)</div>
@@ -1519,10 +1523,10 @@ function docE(t,c){
       <div class="e-fl">
         <div>Place :</div>
         <div>Witness : Signature, Name &amp; Address :</div>
-        <div class="e-gap">Signature of the Pension Disbursing<br>Authority/Head of Office</div>
+        <div class="e-gap" style="margin-top:12mm">Signature of the Pension Disbursing<br>Authority/Head of Office</div>
       </div>
       <div class="e-fm">Date :</div>
-      <div class="e-fr">Signature (or thumb impression of illiterate) and name of pensioner and address<br><span class="e-ad2">${enclEsc(pName)}<br>${enclEsc(pAddr)}</span></div>
+      <div class="e-fr" style="padding-top:10mm">Signature (or thumb impression of illiterate) and name of pensioner and address<br><span class="e-ad2">${enclEsc(pName)}<br>${enclEsc(pAddr)}</span></div>
     </div>
 
     <div class="e-ack">
@@ -1532,7 +1536,7 @@ function docE(t,c){
       <div class="e-foot2">
         <div class="e-fl2"><div>Place :</div></div>
         <div class="e-fm2">Date :</div>
-        <div class="e-fr2">(Name of Pensioner)<br>Signature of the Pension Disbursing Authority<br>Head of Office<br>Full Address : <span class="e-ad2">${enclEsc(hoiAddr)}</span></div>
+        <div class="e-fr2">(Name of Pensioner)<div class="e-sp2" style="height:10mm"></div>Signature of the Pension Disbursing Authority<br>Head of Office<br>Full Address : <span class="e-ad2">${enclEsc(hoiAddr)}</span></div>
       </div>
     </div>
   </div>`;
@@ -1602,7 +1606,7 @@ function docD(t,c){
           <div><span></span><span>* Strike out, if not applicable.</span></div>
         </div>
       </div>
-      <div class="d-row d-row2">
+      <div class="d-row d-row2" style="margin-top:8mm">
         <div>Date : <span class="e-dots" style="width:52mm">&nbsp;</span></div>
         <div class="d-sig">Signature of Head of Office (Office Seal)</div>
       </div>
