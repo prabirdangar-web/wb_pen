@@ -6,6 +6,7 @@
 <title>Pension Application &amp; Certificate Generator</title>
 <style>
   :root{
+    --doc-font:"Lucida Bright","Lucida Serif","Lucida Fax",Georgia,"Times New Roman",serif;
     --navy:#1b3a5c; --navy-dark:#122840; --gold:#a9772f; --paper:#fdfcf9;
     --line:#c7ccd1; --ink:#1c1c1c; --muted:#5b6570; --accent-bg:#eef3f7;
     --ok:#2e7d4f; --danger:#a4322a;
@@ -85,7 +86,7 @@
   @page portrait-page-setting { size: A4 portrait; margin: 14mm 15mm; }
   @page landscape-page-setting { size: A4 landscape; margin: 10mm 12mm; }
 
-  .page{background:var(--paper);width:210mm;min-height:296mm;margin:0 auto;padding:16mm 16mm 14mm;box-shadow:0 4px 12px rgba(0,0,0,0.3);font-family:"Times New Roman",Georgia,serif;font-size:11.5pt;line-height:1.45;color:#111;position:relative;}
+  .page{background:var(--paper);width:210mm;min-height:296mm;margin:0 auto;padding:16mm 16mm 14mm;box-shadow:0 4px 12px rgba(0,0,0,0.3);font-family:var(--doc-font);font-size:10.5pt;line-height:1.45;color:#111;position:relative;text-rendering:optimizeLegibility;orphans:3;widows:3;}
   
   /* Landscape Document Overrides for Enclosure D & E */
   .page.landscape-layout {
@@ -307,7 +308,7 @@
 
 
   /* ---------- Enclosure D & E — exact government format (layout v2) ---------- */
-  .page.encl-page{font-family:"Times New Roman",Times,serif !important;font-size:9pt !important;line-height:1.2 !important;color:#000;padding:9mm 12mm 7mm !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .page.encl-page{font-family:var(--doc-font) !important;font-size:8pt !important;line-height:1.2 !important;color:#000;padding:9mm 12mm 7mm !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .page.encl-page div{margin:0;text-align:left;}
   .page.encl-page .e-encl{text-align:right;font-weight:bold;font-size:11pt;margin-bottom:1mm;}
   .page.encl-page .e-encl span{border-bottom:1.5px solid #000;padding-bottom:.3mm;}
@@ -369,10 +370,39 @@
   .page.encl-page .d-nl>div>span:first-child{width:6mm;flex:none;}
   .page.encl-page .d-row2{margin-top:1mm;}
   @media print{
-    .page.encl-page{padding:0 !important;font-size:9pt !important;break-inside:avoid;page-break-inside:avoid;}
+    .page.encl-page{padding:0 !important;font-size:8pt !important;break-inside:avoid;page-break-inside:avoid;}
     .page table.encl-tbl{table-layout:fixed !important;}
     .page table.encl-tbl tr{page-break-inside:avoid;}
   }
+
+
+  /* ---------- v4: Enclosure D/E full ruled grid, Lucida Bright, professional print look ---------- */
+  .page table.encl-tbl{border:1.4px solid #000 !important;border-collapse:collapse !important;}
+  .page table.encl-tbl th,.page table.encl-tbl td{border:1px solid #000 !important;}
+  .page table.encl-tbl tr.e-h th{border-top:1.4px solid #000 !important;background:#fff !important;font-weight:bold;}
+  .page table.encl-tbl tr.e-n td{border-top:1px solid #000 !important;border-bottom:1.4px solid #000 !important;font-size:8pt;}
+  .page table.encl-tbl tbody td{border-top:0 !important;border-bottom:0 !important;border-left:1px solid #000 !important;border-right:1px solid #000 !important;}
+  .page table.encl-tbl tbody td:first-child{border-left:1.4px solid #000 !important;}
+  .page table.encl-tbl tbody td:last-child{border-right:1.4px solid #000 !important;}
+  .page table.encl-tbl tbody tr:last-child td{border-bottom:1.4px solid #000 !important;}
+  .page table.encl-tbl th,.page table.encl-tbl td{font-size:7.6pt;padding:1mm 1.3mm;}
+  .page table.encl-tbl .e-ad{font-size:7.2pt;}
+  .page table.encl-tbl tr.e-h th{font-size:7.3pt;}
+  .page table.encl-tbl tr.e-h th.e-sm{font-size:7pt;}
+  .page table.d-tbl col:nth-child(1){width:22% !important;} .page table.d-tbl col:nth-child(3){width:8% !important;}
+  .page.encl-page .e-title{font-size:11pt;font-weight:bold;}
+  .page.encl-page .d-para{font-size:8.8pt;line-height:1.35;}
+  .page.encl-page .d-notes{font-size:8pt;}
+  .page.encl-page p{margin:0;}
+  .page.encl-page .e-ul,.page.encl-page .e-dots,.page.encl-page .e-dl{cursor:text;}
+  /* blank fill-in spaces: always a visible, clickable typing target */
+  .page .e-ul,.page .e-dots,.page .blank{white-space:pre-wrap;min-height:1.2em;}
+  .page[contenteditable="true"] .e-ul:hover,.page[contenteditable="true"] .e-dots:hover,.page[contenteditable="true"] .e-dl:hover,.page[contenteditable="true"] .blank:hover{background:rgba(91,155,213,.12);}
+  /* all other documents: uniform professional tables */
+  .page table:not(.encl-tbl){border:1px solid #111;font-size:9.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .page table:not(.encl-tbl) th{background:#eef1f5;}
+  .page table:not(.encl-tbl) tr{break-inside:avoid;page-break-inside:avoid;}
+  .page h2.doc-title{font-size:13pt;}
 
   /* ---------- Collection Inbox (Apps Script) ---------- */
   .modal-box.wide{max-width:760px;max-height:88vh;display:flex;flex-direction:column;}
@@ -1389,7 +1419,7 @@ function docAB(t,c){
   `;
 
   return pageWrap(`
-    <div style="font-family:'Times New Roman', serif; line-height:1.5;">
+    <div style="font-family:var(--doc-font); line-height:1.5;">
       <div style="text-align:center;">
         <h2 style="font-size:14pt; margin:0 0 2px 0; font-weight:bold;">ENCLOSURE&mdash;&lsquo;A&rsquo;</h2>
         <h3 style="font-size:11pt; margin:0 0 12px 0; font-weight:bold;">(To be supplied by the Pensioner / Family Pensioner)</h3>
@@ -1687,7 +1717,7 @@ function docSBEmploymentCertText(t,c){
 function docNOLIA(t,c){
   const g=t.gender;
   return pageWrap(`
-    <div style="font-family:'Times New Roman', Times, serif;">
+    <div style="font-family:var(--doc-font);">
       <h2 class="doc-title" style="margin-bottom: 2px;">LIABILILITY / NO LIABILILITY CERTIFICATE</h2>
       <h3 class="doc-sub" style="font-weight: normal; margin-bottom: 15px;">To be issued on the date of superannuation by the appointing Authority/ Head of the office /Sub-inspector (Circle)</h3>
       
@@ -1764,7 +1794,7 @@ function docPAYC(t,c){
   }
 
   return pageWrap(`
-    <div style="font-family:'Times New Roman', Times, serif;">
+    <div style="font-family:var(--doc-font);">
       <p class="small center">(To be filled in by the HOI / Administrator / Secretary / Sub Inspector-Circle)</p>
       <h2 class="doc-title" style="margin-top:2px;">PAY CERTIFICATE</h2>
       <p class="center small"><strong>(For Retirement / Death Case only)</strong></p>
@@ -2713,7 +2743,7 @@ function renderDocs(){
   /* Enclosure D/E: ignore edits saved from the older (non-format) layout */
   if(edited && (activeDoc==="D" || activeDoc==="E") && edited.indexOf('data-fmt="encl-v3"') < 0) edited = null;
   let html = edited || (activeRenderer ? activeRenderer(current, c) : "");
-  const fonts = ["Times New Roman","Arial","Calibri","Cambria","Georgia","Verdana","Tahoma","Trebuchet MS","Courier New","Nirmala UI","Segoe UI","Garamond","Bookman Old Style","Century Gothic"];
+  const fonts = ["Lucida Bright","Lucida Sans","Times New Roman","Arial","Calibri","Cambria","Georgia","Verdana","Tahoma","Trebuchet MS","Courier New","Nirmala UI","Segoe UI","Garamond","Bookman Old Style","Century Gothic"];
   const sizes = [8,9,10,11,12,13,14,16,18,20,22,24,28,32,36,48];
   return `
   <div class="doc-layout">
@@ -3069,6 +3099,57 @@ function wireDocButtons(){
   pa.addEventListener("keydown", e=>{
     if(e.key==="Tab" && !e.shiftKey){ e.preventDefault(); document.execCommand("insertHTML", false, "&emsp;&emsp;"); }
   });
+
+  /* ---- v4: typing works directly in blank spaces (click / double-click), Enter jumps to the next blank ---- */
+  const BLANK_SEL = ".e-ul,.e-dots,.e-dl,.blank";
+  const isEmptyBlank = el => !el.textContent.replace(/[\s\u00a0\u200b]/g,"");
+  function putCaret(el, atEnd){
+    if(!el.firstChild) el.appendChild(document.createTextNode("\u00a0"));
+    const page = el.closest(".page");
+    if(page && document.activeElement !== page) page.focus({preventScroll:true});
+    /* caret goes INSIDE the blank's text node, so typed text stays in the blank */
+    if(isEmptyBlank(el)) el.textContent = "\u200b";
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    let tn = w.nextNode(), last = tn; while(last && (tn = w.nextNode())) last = tn;
+    if(!last){ last = document.createTextNode("\u00a0"); el.appendChild(last); }
+    const r = document.createRange();
+    const pos = last.length;
+    r.setStart(last, pos); r.collapse(true);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    wSavedRange = r.cloneRange();
+  }
+  pa.addEventListener("mousedown", e=>{
+    if(e.button!==0) return;
+    const page = e.target.closest ? e.target.closest(".page") : null;
+    if(!page || page.getAttribute("contenteditable")!=="true") return;
+    const blank = e.target.closest(BLANK_SEL);
+    if(blank && isEmptyBlank(blank)){ e.preventDefault(); putCaret(blank,false); return; }
+    if(e.target===page){            /* clicked empty paper area -> caret at end of last text */
+      e.preventDefault(); page.focus({preventScroll:true});
+      const w = document.createTreeWalker(page, NodeFilter.SHOW_TEXT, null);
+      let last=null, n; while((n=w.nextNode())) if(n.textContent.trim()) last=n;
+      const r = document.createRange();
+      if(last){ r.setStart(last,last.length); } else { r.selectNodeContents(page); r.collapse(false); }
+      r.collapse(true); const sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+  });
+  pa.addEventListener("dblclick", e=>{
+    const blank = e.target.closest ? e.target.closest(BLANK_SEL) : null;
+    if(blank && isEmptyBlank(blank)){ e.preventDefault(); putCaret(blank,false); }
+  });
+  pa.addEventListener("keydown", e=>{
+    if(e.key!=="Enter" || e.ctrlKey || e.metaKey) return;
+    const s = window.getSelection(); if(!s.rangeCount) return;
+    let n = s.anchorNode; if(n && n.nodeType===3) n = n.parentElement;
+    const blank = n && n.closest ? n.closest(BLANK_SEL) : null;
+    if(!blank) return;                       /* normal Enter = new line */
+    e.preventDefault();
+    const page = blank.closest(".page");
+    const list = [...page.querySelectorAll(BLANK_SEL)];
+    const i = list.indexOf(blank) + (e.shiftKey ? -1 : 1);
+    if(i>=0 && i<list.length) putCaret(list[i], !isEmptyBlank(list[i]));
+  });
+  try{ document.execCommand("defaultParagraphSeparator", false, "p"); }catch(_){}
   const one = document.getElementById("btnPrintOne");
   if(one) one.addEventListener("click", ()=>{ wFlush(); window.print(); });
 }
@@ -4443,7 +4524,7 @@ function certPageHtml(){
   const housewife = !male && c.status==="HOUSEWIFE";
   const statusTxt = housewife ? "a <strong>housewife and is not in service</strong>" : "<strong>not in service</strong>";
   const title = c.signTitle || (CERT_TITLES[c.authType]||[])[0] || "";
-  return `<div class="page" style="font-family:'Times New Roman',serif;font-size:13pt;line-height:1.7;">
+  return `<div class="page" style="font-family:var(--doc-font);font-size:13pt;line-height:1.7;">
     <div style="text-align:center;line-height:1.35;">
       <div style="font-size:11pt;font-weight:bold;">GOVERNMENT OF WEST BENGAL</div>
       <div style="font-size:16pt;font-weight:bold;margin-top:2mm;">${head}</div>
