@@ -2299,6 +2299,8 @@ function docEMPLOAN(t,c){
 /* No spouse at all (unmarried / widow / widower / divorced): spouse-HRA is always "No" */
 function hasNoSpouse(t){ return ["UN MARRIED","WIDOW","WIDOWER","DIVORCED"].includes(t.spouseStatus); }
 function spouseHraChoice(t){ return hasNoSpouse(t) ? "NO" : t.declSpouseHra; }
+/* Excess-HRA choice: if not chosen and no overdrawn amount is on record, treat as "No" (so no both-ways text is printed) */
+function excessHraChoice(t){ return t.declHraExcess || (Number(t.hraOverdrawn)>0 ? "" : "NO"); }
 
 /* --- Matched HRA declarations: Employee (first person) + HOI (third person) built from the SAME facts, so they always agree --- */
 function hraDeclItems(t,c,fp){
@@ -2334,14 +2336,14 @@ function hraDeclItems(t,c,fp){
   }
   items.push(`The House Rent Allowance drawn by ${who} throughout ${my} service is as per the Grant-in-Aid rules and within the prescribed limit.`);
   const amt = Number(t.hraOverdrawn)>0 ? ` of Rs. ${inr(t.hraOverdrawn)}` : "";
-  items.push(declYN(t.declHraExcess,
+  items.push(declYN(excessHraChoice(t),
     `Excess / overdrawn HRA${amt} is pending recovery / refund from ${who}${t.challanNoDate?` (Challan / TR-7: ${escapeHtml(t.challanNoDate)})`:""}`,
     `No excess / overdrawn HRA is pending recovery from ${who}${(Number(t.hraOverdrawn)>0 && t.challanNoDate)?`; the earlier excess HRA${amt} has been refunded vide ${escapeHtml(t.challanNoDate)}`:""}`) + ".");
   return items;
 }
 function hraDeclExtra(t){
-  const anyYes = [spouseHraChoice(t),t.declHraExcess].some(v=>String(v||"").toUpperCase()==="YES");
-  const unset = [spouseHraChoice(t),t.declHraExcess].some(v=>!v);
+  const anyYes = [spouseHraChoice(t),excessHraChoice(t)].some(v=>String(v||"").toUpperCase()==="YES");
+  const unset = [spouseHraChoice(t),excessHraChoice(t)].some(v=>!v);
   return (anyYes ? `<p>Details (period, amount, challan / TR-7 no. &amp; date): ${t.declHraDetails ? `<strong>${escapeHtml(t.declHraDetails)}</strong>` : "______________________________________________________________"}</p>` : ``)
        + (unset ? `<p class="small">[Delete whichever is not applicable.]</p>` : ``);
 }
@@ -2660,7 +2662,7 @@ function applyFieldRules(){
   const off = new Set();
   if(!["declCasePending","declPostLitigation","declClaimMatter"].some(k=>current[k]==="YES")) off.add("declCaseDetails");
   if(!["declBankLoan","declSocietyLoan"].some(k=>current[k]==="YES")) off.add("declLoanDetails");
-  if(!["declSpouseHra","declHraExcess"].some(k=>(k==="declSpouseHra"?spouseHraChoice(current):current[k])==="YES")) off.add("declHraDetails");
+  if(!["declSpouseHra","declHraExcess"].some(k=>(k==="declSpouseHra"?spouseHraChoice(current):excessHraChoice(current))==="YES")) off.add("declHraDetails");
   if(hasNoSpouse(current)) off.add("declSpouseHra");
   if(!isHoi) CHARGE_FIELDS.concat(ADMIN_FIELDS).forEach(f=>off.add(f));
   if(st !== "IN SERVICE") SPOUSE_SERVICE_FIELDS.forEach(f=>off.add(f));
