@@ -2296,6 +2296,10 @@ function docEMPLOAN(t,c){
   `);
 }
 
+/* No spouse at all (unmarried / widow / widower / divorced): spouse-HRA is always "No" */
+function hasNoSpouse(t){ return ["UN MARRIED","WIDOW","WIDOWER","DIVORCED"].includes(t.spouseStatus); }
+function spouseHraChoice(t){ return hasNoSpouse(t) ? "NO" : t.declSpouseHra; }
+
 /* --- Matched HRA declarations: Employee (first person) + HOI (third person) built from the SAME facts, so they always agree --- */
 function hraDeclItems(t,c,fp){
   const g=t.gender, st=t.spouseStatus;
@@ -2321,9 +2325,13 @@ function hraDeclItems(t,c,fp){
   } else {
     items.push(`${My} spouse status: ${blank(st)}.`);
   }
-  items.push(declYN(t.declSpouseHra,
-    `House Rent Allowance is / was ALSO drawn by ${my} spouse for the same period`,
-    `No House Rent Allowance is or was drawn by ${my} spouse for the same period or on account of ${me}`) + ".");
+  if(hasNoSpouse(t)){
+    items.push(`No House Rent Allowance is or was drawn by any spouse for the same period or on account of ${me}, as ${be} ${st==="UN MARRIED"?"unmarried":(st==="WIDOW"?"a widow":(st==="WIDOWER"?"a widower":"divorced"))} and ${has} no spouse.`);
+  } else {
+    items.push(declYN(t.declSpouseHra,
+      `House Rent Allowance is / was ALSO drawn by ${my} spouse for the same period`,
+      `No House Rent Allowance is or was drawn by ${my} spouse for the same period or on account of ${me}`) + ".");
+  }
   items.push(`The House Rent Allowance drawn by ${who} throughout ${my} service is as per the Grant-in-Aid rules and within the prescribed limit.`);
   const amt = Number(t.hraOverdrawn)>0 ? ` of Rs. ${inr(t.hraOverdrawn)}` : "";
   items.push(declYN(t.declHraExcess,
@@ -2332,8 +2340,8 @@ function hraDeclItems(t,c,fp){
   return items;
 }
 function hraDeclExtra(t){
-  const anyYes = [t.declSpouseHra,t.declHraExcess].some(v=>String(v||"").toUpperCase()==="YES");
-  const unset = [t.declSpouseHra,t.declHraExcess].some(v=>!v);
+  const anyYes = [spouseHraChoice(t),t.declHraExcess].some(v=>String(v||"").toUpperCase()==="YES");
+  const unset = [spouseHraChoice(t),t.declHraExcess].some(v=>!v);
   return (anyYes ? `<p>Details (period, amount, challan / TR-7 no. &amp; date): ${t.declHraDetails ? `<strong>${escapeHtml(t.declHraDetails)}</strong>` : "______________________________________________________________"}</p>` : ``)
        + (unset ? `<p class="small">[Delete whichever is not applicable.]</p>` : ``);
 }
@@ -2652,7 +2660,8 @@ function applyFieldRules(){
   const off = new Set();
   if(!["declCasePending","declPostLitigation","declClaimMatter"].some(k=>current[k]==="YES")) off.add("declCaseDetails");
   if(!["declBankLoan","declSocietyLoan"].some(k=>current[k]==="YES")) off.add("declLoanDetails");
-  if(!["declSpouseHra","declHraExcess"].some(k=>current[k]==="YES")) off.add("declHraDetails");
+  if(!["declSpouseHra","declHraExcess"].some(k=>(k==="declSpouseHra"?spouseHraChoice(current):current[k])==="YES")) off.add("declHraDetails");
+  if(hasNoSpouse(current)) off.add("declSpouseHra");
   if(!isHoi) CHARGE_FIELDS.concat(ADMIN_FIELDS).forEach(f=>off.add(f));
   if(st !== "IN SERVICE") SPOUSE_SERVICE_FIELDS.forEach(f=>off.add(f));
   if(["UN MARRIED","WIDOW","WIDOWER","DIVORCED"].includes(st)) SPOUSE_PERSONAL_FIELDS.forEach(f=>off.add(f));
