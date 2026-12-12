@@ -4465,7 +4465,8 @@ const CERT_DEFAULT = {
   authType:"GP", authName:"", block:"", district:"Purulia", memo:"", date:"",
   name:"Mamata Singh Rakshit", rel:"wife of", spouse:"Ranjit Kumar Rakshit", status:"HOUSEWIFE",
   house:"141", village:"Dhadki", po:"Laulara", pblock:"", ps:"Puncha", psub:"", pdist:"Purulia", pin:"723151", state:"West Bengal",
-  addrFree:"", signTitle:"Pradhan"
+  addrFree:"", signTitle:"Pradhan",
+  mode:"SPOUSE", father:"", gender:"MALE", desig:"", school:""
 };
 let CERT = Object.assign({}, CERT_DEFAULT);
 try{ const sv = JSON.parse(localStorage.getItem(CERT_KEY)||"null"); if(sv) CERT = Object.assign({}, CERT_DEFAULT, sv); }catch(e){}
@@ -4476,7 +4477,7 @@ let CERT_LINK_NOTE = "";
 const CERT_TITLES = { GP:["Pradhan","Upa-Pradhan","Secretary"], MUN:["Chairman","Vice-Chairman","Executive Officer"] };
 
 function certRec(link){ return link==="__current" ? current : (allRecords||[]).find(r=>r.id===link); }
-function certSig(r){ return [r.id,r.staffName,r.gender,r.spouseName,r.spouseRelation,r.spouseStatus,r.selfSpouseAddress].join("|"); }
+function certSig(r){ return [r.id,r.staffName,r.gender,r.spouseName,r.spouseRelation,r.spouseStatus,r.selfSpouseAddress,r.designation,r.schoolName].join("|"); }
 
 /* split "House No. : 141 Village & Post Office : X , Block : Y ..." into parts */
 function certParseAddr(raw){
@@ -4507,9 +4508,23 @@ function certApply(rec){
   const female = String(rec.gender).toUpperCase()==="FEMALE";
   const rel = (String(rec.spouseRelation).toUpperCase()==="HUSBAND" || female) ? "husband of" : "wife of";
   const sp = String(rec.spouseStatus||"").toUpperCase();
-  CERT.name = proper(rec.spouseName||"");
-  CERT.spouse = proper(rec.staffName||"");
-  CERT.rel = rel;
+  const noSp = ["UN MARRIED","WIDOW","WIDOWER","DIVORCED"].includes(sp);
+  CERT.gender = female ? "FEMALE" : "MALE";
+  CERT.desig = proper(rec.designation||"");
+  CERT.school = [proper(rec.schoolName||""), proper(rec.schoolAddress||"")].filter(Boolean).join(", ");
+  CERT.father = "";
+  if(noSp){
+    /* No spouse: certificate is for the employee himself / herself (auto) */
+    CERT.mode = sp==="UN MARRIED" ? "UNMARRIED" : (sp==="DIVORCED" ? "DIVORCED" : "WIDOWED");
+    CERT.name = proper(rec.staffName||"");
+    CERT.rel = female ? "daughter of" : "son of";
+    CERT.spouse = "";
+  } else {
+    CERT.mode = "SPOUSE";
+    CERT.name = proper(rec.spouseName||"");
+    CERT.spouse = proper(rec.staffName||"");
+    CERT.rel = rel;
+  }
   CERT.status = sp==="NOT IN SERVICE" ? "NOT IN SERVICE" : "HOUSEWIFE";
   ["house","village","po","pblock","ps","psub","pdist","pin","state","addrFree"].forEach(k=>CERT[k]="");
   const a = certParseAddr(rec.selfSpouseAddress);
@@ -4524,9 +4539,10 @@ function certApply(rec){
   }
   CERT_SIG = certSig(rec);
   CERT_LINK_NOTE = "";
-  if(!rec.spouseName) CERT_LINK_NOTE = "This record has no spouse name yet — fill it in the Enter Data tab or here.";
+  if(noSp) CERT_LINK_NOTE = "Spouse status is “"+sp+"” — the certificate is auto-set for the employee’s own identity. Father’s / guardian’s name is not in the record; type it in the left panel.";
+  else if(!rec.spouseName) CERT_LINK_NOTE = "This record has no spouse name yet — fill it in the Enter Data tab or here.";
   else if(sp==="IN SERVICE") CERT_LINK_NOTE = "⚠ This record shows the spouse is IN SERVICE. This certificate is only for a spouse who is not employed.";
-  else if(["UN MARRIED","WIDOW","WIDOWER","DIVORCED","SEPARATED"].includes(sp)) CERT_LINK_NOTE = "⚠ Spouse status in the record is “"+sp+"”. Check that this certificate is needed.";
+  else if(sp==="SEPARATED") CERT_LINK_NOTE = "⚠ Spouse status in the record is “"+sp+"”. Check that this certificate is needed.";
   else if(!rec.selfSpouseAddress) CERT_LINK_NOTE = "No address in the record — type it below.";
   certSave();
 }
@@ -4558,6 +4574,20 @@ function certPageHtml(){
   const housewife = !male && c.status==="HOUSEWIFE";
   const statusTxt = housewife ? "a <strong>housewife and is not in service</strong>" : "<strong>not in service</strong>";
   const title = c.signTitle || (CERT_TITLES[c.authType]||[])[0] || "";
+  const selfMode = c.mode && c.mode!=="SPOUSE";
+  const subTitle = !selfMode ? "(Non-Employment Certificate)" : (c.mode==="UNMARRIED" ? "(Unmarried Certificate)" : (c.mode==="DIVORCED" ? "(Divorced Status Certificate)" : (c.gender==="FEMALE" ? "(Widow Certificate)" : "(Widower Certificate)")));
+  const selfStatus = c.mode==="UNMARRIED" ? "<strong>unmarried</strong> and has no spouse as on date"
+    : (c.mode==="DIVORCED" ? "<strong>divorced</strong> and has no spouse as on date"
+    : `a <strong>${c.gender==="FEMALE"?"widow":"widower"}</strong> and has no spouse living`);
+  const identity = (c.desig || c.school)
+    ? ` The said person is the same ${c.desig?`<strong>${escapeHtml(c.desig)}</strong>`:"employee"}${c.school?` of <strong>${escapeHtml(c.school)}</strong>`:""}, and this certificate is issued to confirm ${his} identity and ${selfMode&&c.mode==="UNMARRIED"?"unmarried":"marital"} status for the purpose of ${his} pension / retirement papers.`
+    : "";
+  const p1 = selfMode
+    ? `This is to certify that <strong>${c.name?escapeHtml(c.name):"____________________"}</strong>, ${escapeHtml(c.rel)} <strong>${c.father?escapeHtml(c.father):"____________________"}</strong>, is a permanent resident of ${certAddress(c,gp)}, within the jurisdiction of this <strong>${authLabel}</strong>.`
+    : null;
+  const p2 = selfMode
+    ? `On the basis of local enquiry and the records and knowledge available with this office, ${pr} is ${selfStatus}.${identity}`
+    : null;
   return `<div class="page" style="font-family:var(--doc-font);font-size:13pt;line-height:1.7;">
     <div style="text-align:center;line-height:1.35;">
       <div style="font-size:11pt;font-weight:bold;">GOVERNMENT OF WEST BENGAL</div>
@@ -4570,11 +4600,11 @@ function certPageHtml(){
     </div>
     <div style="text-align:center;margin:14mm 0 8mm;">
       <div style="font-size:17pt;font-weight:bold;text-decoration:underline;letter-spacing:1px;">CERTIFICATE</div>
-      <div style="font-size:11.5pt;margin-top:1mm;">(Non-Employment Certificate)</div>
+      <div style="font-size:11.5pt;margin-top:1mm;">${subTitle}</div>
     </div>
     <p style="margin:0 0 6mm;"><strong>To Whom It May Concern</strong></p>
-    <p style="text-align:justify;text-indent:14mm;margin:0 0 5mm;">This is to certify that <strong>${c.name?escapeHtml(c.name):"____________________"}</strong>, ${escapeHtml(c.rel)} <strong>${c.spouse?escapeHtml(c.spouse):"____________________"}</strong>, is a permanent resident of ${certAddress(c,gp)}, within the jurisdiction of this <strong>${authLabel}</strong>.</p>
-    <p style="text-align:justify;text-indent:14mm;margin:0 0 5mm;">On the basis of local enquiry and the records and knowledge available with this office, ${pr} is ${statusTxt}. ${Pr} has not been engaged in any employment or service under any Government, private, or educational institution, either before or after ${his} marriage.</p>
+    <p style="text-align:justify;text-indent:14mm;margin:0 0 5mm;">${selfMode ? p1 : `This is to certify that <strong>${c.name?escapeHtml(c.name):"____________________"}</strong>, ${escapeHtml(c.rel)} <strong>${c.spouse?escapeHtml(c.spouse):"____________________"}</strong>, is a permanent resident of ${certAddress(c,gp)}, within the jurisdiction of this <strong>${authLabel}</strong>.`}</p>
+    <p style="text-align:justify;text-indent:14mm;margin:0 0 5mm;">${selfMode ? p2 : `On the basis of local enquiry and the records and knowledge available with this office, ${pr} is ${statusTxt}. ${Pr} has not been engaged in any employment or service under any Government, private, or educational institution, either before or after ${his} marriage.`}</p>
     <p style="text-align:justify;text-indent:14mm;margin:0;">This certificate is issued on ${his} request for official purposes.</p>
     <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:38mm;">
       <div style="font-size:11.5pt;">Seal</div>
@@ -4602,7 +4632,7 @@ function certLinkOptions(){
 function renderCert(){
   /* auto-link to the open record on first visit; re-fetch if that record's data changed */
   if(CERT_LINK==="auto"){
-    if(current && current.staffName && current.spouseName){ CERT_LINK = "__current"; certApply(current); }
+    if(current && current.staffName && (current.spouseName || hasNoSpouse(current))){ CERT_LINK = "__current"; certApply(current); }
     else CERT_LINK = "manual";
   } else if(CERT_LINK!=="manual"){
     const rec = certRec(CERT_LINK);
@@ -4610,6 +4640,7 @@ function renderCert(){
     else if(certSig(rec)!==CERT_SIG) certApply(rec);
   }
   const c = CERT;
+  const selfMode = c.mode && c.mode!=="SPOUSE";
   const titles = (CERT_TITLES[c.authType]||[]).map(t=>`<option ${t===c.signTitle?"selected":""}>${t}</option>`).join("");
   const linkNote = CERT_LINK==="manual"
     ? "Pick a case to auto-fetch the spouse, employee and address."
@@ -4640,12 +4671,25 @@ function renderCert(){
       </fieldset>
       <fieldset><legend>Person &amp; Relative</legend>
         <div class="form-grid" style="grid-template-columns:1fr;">
+          <div class="field"><label>Certificate type</label>
+            <select data-cert="mode">${[["SPOUSE","Spouse Non-Employment (spouse exists)"],["UNMARRIED","Unmarried Certificate (employee himself / herself)"],["WIDOWED","Widow / Widower Certificate (employee)"],["DIVORCED","Divorced Status Certificate (employee)"]].map(x=>`<option value="${x[0]}" ${(c.mode||"SPOUSE")===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select></div>
+          ${selfMode ? `
+          ${certField("name","Name of employee (own identity)")}
+          <div class="field"><label>Relation</label>
+            <select data-cert="rel">${["son of","daughter of"].map(x=>`<option value="${x}" ${c.rel===x?"selected":""}>${x.replace(/^./,m=>m.toUpperCase())}</option>`).join("")}</select></div>
+          ${certField("father","Name of father / guardian")}
+          ${certField("desig","Designation")}
+          ${certField("school","School name &amp; address")}
+          <div class="field"><label>Gender</label>
+            <select data-cert="gender"><option value="MALE" ${c.gender==="MALE"?"selected":""}>Male</option><option value="FEMALE" ${c.gender==="FEMALE"?"selected":""}>Female</option></select></div>
+          ` : `
           ${certField("name","Name of person certified")}
           <div class="field"><label>Relation</label>
             <select data-cert="rel">${["wife of","husband of","daughter of","son of"].map(x=>`<option value="${x}" ${c.rel===x?"selected":""}>${x.replace(/^./,m=>m.toUpperCase())}</option>`).join("")}</select></div>
           ${certField("spouse","Name of spouse / father (employee)")}
           <div class="field"><label>Status</label>
             <select data-cert="status"><option value="HOUSEWIFE" ${c.status==="HOUSEWIFE"?"selected":""}>Housewife (not in service)</option><option value="NOT IN SERVICE" ${c.status==="NOT IN SERVICE"?"selected":""}>Not in service</option></select></div>
+          `}
         </div>
       </fieldset>
       <fieldset><legend>Residential Address</legend>
@@ -4679,6 +4723,15 @@ function wireCert(){
     el.addEventListener(el.tagName==="SELECT"?"change":"input", ()=>{
       const k = el.dataset.cert; CERT[k] = el.value;
       if(k==="authType"){ CERT.signTitle = CERT_TITLES[CERT.authType][0]; certSave(); render(); return; }
+      if(k==="mode"){
+        const rec = CERT_LINK!=="manual" ? certRec(CERT_LINK) : null;
+        const chosen = CERT.mode;
+        if(rec){ certApply(rec); }
+        if(chosen==="SPOUSE" || !rec){ CERT.mode = chosen; }
+        else { CERT.mode = chosen; CERT.name = proper(rec.staffName||""); CERT.rel = String(rec.gender).toUpperCase()==="FEMALE" ? "daughter of" : "son of"; }
+        certSave(); render(); return;
+      }
+      if(k==="gender"){ certSave(); upd(); return; }
       certSave(); upd();
     });
   });
@@ -4695,7 +4748,7 @@ function wireCert(){
   if(r) r.addEventListener("click", ()=>{
     if(!confirm("Clear all certificate fields?")) return;
     const keep = {authType:CERT.authType, signTitle:CERT.signTitle, authName:CERT.authName, block:CERT.block, district:CERT.district};
-    CERT = Object.assign({}, CERT_DEFAULT, {name:"",spouse:"",house:"",village:"",po:"",ps:"",pdist:"",pin:"",state:"West Bengal",memo:"",date:""}, keep);
+    CERT = Object.assign({}, CERT_DEFAULT, {name:"",spouse:"",father:"",desig:"",school:"",mode:"SPOUSE",house:"",village:"",po:"",ps:"",pdist:"",pin:"",state:"West Bengal",memo:"",date:""}, keep);
     CERT_LINK = "manual"; CERT_LINK_NOTE = ""; certSave(); render();
   });
   const pr = document.getElementById("certPrint");
