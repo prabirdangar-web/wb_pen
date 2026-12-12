@@ -824,6 +824,7 @@ const GRADE_PAYS = [
 const ADMIN_STATUSES = ["President [M.C.]","Member Secretary [Ad-hoc Committee]","Administrator","Secretary [M.C.]"];
 const CHARGE_CAUSES = ["Superannuation Retirement From Service","Resignation from the Post of Teacher-In-Charge / H.M.","Others"];
 
+const NOMINEE_RELATIONS = ["SON","DAUGHTER","FATHER","MOTHER","BROTHER","SISTER","OTHER"];
 const SECTIONS = [
 {
   title:"School Information &amp; Dashboard Controls",
@@ -898,6 +899,7 @@ const SECTIONS = [
 {
   title:"Spouse Details",
   fields:[
+    {id:"nomineePrimary", label:"Primary Nominee in Encl. D / E (Col. 1) — use when UN MARRIED / no spouse", type:"select", options:["AUTO","SELF","SPOUSE","NOMINEE 1"], hint:"AUTO = Spouse if any, otherwise the employee himself/herself. SELF = employee. SPOUSE = spouse. NOMINEE 1 = first person in the Nominees section below (e.g. Father / Mother / Brother / Sister) becomes Col. 1 and Nominee 2 / 3 become the alternate nominees."},
     {id:"spouseName", label:"Spouse Name", type:"text"},
     {id:"spouseRelation", label:"Spouse Relation", type:"select", options:["WIFE","HUSBAND"]},
     {id:"spouseStatus", label:"Spouse Status", type:"select", options:["IN SERVICE","HOUSEWIFE","NOT IN SERVICE","UN MARRIED","WIDOW","WIDOWER","DIVORCED","SEPARATED"]},
@@ -913,18 +915,18 @@ const SECTIONS = [
   ]
 },
 {
-  title:"Children (Nominees)",
+  title:"Nominees (Son / Daughter / Other) — leave Name blank if none",
   fields:[
     {id:"child1Name", label:"Child 1 - Name", type:"text"},
-    {id:"child1Relation", label:"Child 1 - Relation", type:"select", options:["SON","DAUGHTER"]},
+    {id:"child1Relation", label:"Nominee 1 - Relation", type:"select", options:NOMINEE_RELATIONS},
     {id:"child1Dob", label:"Child 1 - Date of Birth", type:"date"},
     {id:"child1GratuityShare", label:"Child 1 - Gratuity Share % (optional)", type:"number", hint:"Leave blank to split evenly among children entered."},
     {id:"child2Name", label:"Child 2 - Name", type:"text"},
-    {id:"child2Relation", label:"Child 2 - Relation", type:"select", options:["SON","DAUGHTER"]},
+    {id:"child2Relation", label:"Nominee 2 - Relation", type:"select", options:NOMINEE_RELATIONS},
     {id:"child2Dob", label:"Child 2 - Date of Birth", type:"date"},
     {id:"child2GratuityShare", label:"Child 2 - Gratuity Share % (optional)", type:"number"},
     {id:"child3Name", label:"Child 3 - Name", type:"text"},
-    {id:"child3Relation", label:"Child 3 - Relation", type:"select", options:["SON","DAUGHTER"]},
+    {id:"child3Relation", label:"Nominee 3 - Relation", type:"select", options:NOMINEE_RELATIONS},
     {id:"child3Dob", label:"Child 3 - Date of Birth", type:"date"},
     {id:"child3GratuityShare", label:"Child 3 - Gratuity Share % (optional)", type:"number"}
   ]
@@ -1456,11 +1458,29 @@ function docAB(t,c){
 }
 
 /* Primary nominee: spouse if there is one; otherwise the employee himself / herself */
-function primaryNominee(t){
+function childNomineeList(t){
+  return [1,2,3].map(n => t["child"+n+"Name"]
+    ? {name:proper(t["child"+n+"Name"]), rel:proper(t["child"+n+"Relation"]), dob:t["child"+n+"Dob"], share:t["child"+n+"GratuityShare"]}
+    : null).filter(Boolean);
+}
+/* Col. 1 nominee is chosen from dropdown "nomineePrimary":
+   AUTO = spouse if any, else self; SELF; SPOUSE; NOMINEE 1 = first person in Nominees section */
+function primaryMode(t){
+  let m = t.nomineePrimary || "AUTO";
   const noSpouse = ["UN MARRIED","WIDOW","WIDOWER","DIVORCED"].includes(t.spouseStatus);
-  if(noSpouse){
+  if(m==="AUTO") m = noSpouse ? "SELF" : "SPOUSE";
+  if(m==="NOMINEE 1" && !t.child1Name) m = noSpouse ? "SELF" : "SPOUSE";
+  return m;
+}
+function primaryNominee(t){
+  const m = primaryMode(t);
+  if(m==="SELF"){
     return {self:true, name:proper(t.staffName), addr:proper(t.selfSpouseAddress),
             rel: t.gender==="FEMALE" ? "Herself" : "Himself", dob:t.dob};
+  }
+  if(m==="NOMINEE 1"){
+    const a = childNomineeList(t)[0];
+    return {self:false, name:a.name, addr:proper(t.selfSpouseAddress), rel:a.rel, dob:t.child1Dob};
   }
   return {self:false, name:proper(t.spouseName), addr:proper(t.selfSpouseAddress),
           rel:proper(t.spouseRelation), dob:t.spouseDob};
@@ -1476,9 +1496,8 @@ function enclLn(label, val, style){
   return `<div class="e-ln"${style?` style="${style}"`:""}><span class="e-lb">${label}</span><span class="e-dl">${enclCell(val)}</span></div>`;
 }
 function enclNominees(t){
-  const list = [1,2,3].map(n => t["child"+n+"Name"]
-    ? {name:proper(t["child"+n+"Name"]), rel:proper(t["child"+n+"Relation"]), dob:t["child"+n+"Dob"], share:t["child"+n+"GratuityShare"]}
-    : null).filter(Boolean);
+  let list = childNomineeList(t);
+  if(primaryMode(t)==="NOMINEE 1") list = list.slice(1);
   const any = list.some(a => a.share!==undefined && a.share!==null && a.share!=="");
   const base = list.length ? Math.floor(100/list.length) : 0;
   const rem = list.length ? 100 - base*list.length : 0;
@@ -1504,8 +1523,8 @@ function docE(t,c){
       + `<td class="e-c">${first ? enclCell(nom.rel) : "&nbsp;"}</td>`
       + `<td class="e-c">${first ? `${enclCell(fmtDate(nom.dob,"dd-mm-yyyy"))}<br><span class="e-ad">[${enclEsc(dobInWords(nom.dob))}]</span>` : "&nbsp;"}</td>`
       + `<td class="e-c">${first ? (nomMinor ? "Guardian details required" : "N.A.") : "&nbsp;"}</td>`
-      + `<td>${a ? `<strong>(${i+1})</strong> ${enclEsc(a.name)}<br><span class="e-ad">${enclEsc(pAddr)}, ${enclEsc(upper(a.rel))} [DOB: ${enclEsc(fmtDate(a.dob,"dd-mm-yyyy"))}] [${a.pct}%]</span>` : "&nbsp;"}</td>`
-      + `<td class="e-c">${a ? enclCell(a.rel) : "&nbsp;"}</td>`
+      + `<td>${a ? `<strong>(${i+1})</strong> ${enclEsc(a.name)}<br><span class="e-ad">${enclEsc(pAddr)}, ${enclEsc(upper(a.rel))} [DOB: ${enclEsc(fmtDate(a.dob,"dd-mm-yyyy"))}] [${a.pct}%]</span>` : (first ? "NIL" : "&nbsp;")}</td>`
+      + `<td class="e-c">${a ? enclCell(a.rel) : (first ? "NIL" : "&nbsp;")}</td>`
       + `<td class="e-c">${a ? (minor ? "&nbsp;" : "N.A.") : "&nbsp;"}</td>`
       + `<td class="e-c">${a ? (minor ? "&nbsp;" : "N.A.") : "&nbsp;"}</td>`
       + `<td class="e-c">${first ? ENCL_CONTINGENCY : "&nbsp;"}</td>`
@@ -1589,8 +1608,8 @@ function docD(t,c){
       + `<td class="e-c">${first ? `${enclCell(age)}<br><span class="e-ad">[DOB: ${enclEsc(fmtDate(nom.dob,"dd-mm-yyyy"))}]</span>` : "&nbsp;"}</td>`
       + `<td class="e-c">${first ? "100%" : "&nbsp;"}</td>`
       + `<td class="e-c">${first ? ENCL_CONTINGENCY : "&nbsp;"}</td>`
-      + `<td>${a ? `<strong>(${i+1})</strong> ${enclEsc(a.name)}<br><span class="e-ad">${enclEsc(proper(t.selfSpouseAddress))}, ${enclEsc(upper(a.rel))} [DOB: ${enclEsc(fmtDate(a.dob,"dd-mm-yyyy"))}] [${a.pct}%]</span>` : "&nbsp;"}</td>`
-      + `<td class="e-c e-rsp">${a ? a.pct+"%" : "&nbsp;"}</td>`
+      + `<td>${a ? `<strong>(${i+1})</strong> ${enclEsc(a.name)}<br><span class="e-ad">${enclEsc(proper(t.selfSpouseAddress))}, ${enclEsc(upper(a.rel))} [DOB: ${enclEsc(fmtDate(a.dob,"dd-mm-yyyy"))}] [${a.pct}%]</span>` : (first ? "NIL" : "&nbsp;")}</td>`
+      + `<td class="e-c e-rsp">${a ? a.pct+"%" : (first ? "NIL" : "&nbsp;")}</td>`
       + `</tr>`;
   }
   const fillH = Math.max(2, 22 - 10*(n-1));
@@ -3213,7 +3232,7 @@ const EXCEL_FIELD_MAP={
 "SPOUSE NAME":"spouseName","SPOUSE":"spouseRelation","SPOUSE STATUS":"spouseStatus",
 "OFFICE NAME & ADDRESS [SPOUSE]":"spouseOffice","OFFICE NAME & ADDRESS [ IF SPOUSE STATUS IN SERVICE]":"spouseOffice","DEPARTMENT":"spouseDept",
 "SPOUSE DOJ":"spouseDoj","SPOUSE DESIGNATION":"spouseDesignation","SPOUSE DOB":"spouseDob","SELF / SPOUSE ADDRESS":"selfSpouseAddress",
-"SON/DOUGHTER NAME-1":"child1Name","SON/DOUGHTER-1":"child1Relation","SON/DOUGHTER DOB-1":"child1Dob",
+"PRIMARY NOMINEE":"nomineePrimary","SON/DOUGHTER NAME-1":"child1Name","SON/DOUGHTER-1":"child1Relation","SON/DOUGHTER DOB-1":"child1Dob",
 "SON/DOUGHTER NAME-2":"child2Name","SON/DOUGHTER-2":"child2Relation","SON/DOUGHTER DOB-2":"child2Dob",
 "SON/DOUGHTER NAME-3":"child3Name","SON/DOUGHTER-3":"child3Relation","SON/DOUGHTER DOB-3":"child3Dob",
 "TREASURY":"treasury","HRA/SALARY OVERDRAWN (IF ANY)":"hraOverdrawn","CHALLAN NO & DATE":"challanNoDate","SCHOOL MAIL ID":"schoolMail",
