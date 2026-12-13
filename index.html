@@ -1360,20 +1360,77 @@ function padData(t){
     mobile: pick(t.hoiMobile, db.mobile), label, email: pick(t.schoolMail, db.email)
   };
 }
+/* ===== letterhead auto-fit: every line is shrunk (never below a readable minimum) so long names / addresses / contacts stay inside the page width ===== */
+const PAD_W = 176; let _padCv;
+function padTw(txt, weight, pt, ls){
+  try{ _padCv = _padCv || document.createElement("canvas"); const c = _padCv.getContext("2d");
+    c.font = weight+" "+(pt*96/72)+'px "Noto Sans Bengali","Nirmala UI","Segoe UI",Arial,sans-serif';
+    return c.measureText(String(txt)).width + (ls||0)*String(txt).length; }catch(e){ return String(txt).length*pt*0.6; }
+}
+function padFit(txts, weight, base, min, availMm, fixedMm, ls){
+  const MM = 96/25.4, avail = availMm*MM*0.96 - (fixedMm||0)*MM; let tot = 0;
+  [].concat(txts).forEach(x=>{ tot += padTw(x, weight, base, ls); });
+  if(!tot || tot<=avail || avail<=0) return base;
+  return Math.max(min, Math.floor(base*avail/tot*10)/10);
+}
+/* ===== shared school list in Firebase (tfhs/schoolLetterheads): same list for pension, sb and arrear ===== */
+const SH_DOC = "schoolLetterheads"; let shSig = "";
+function shStd(d){ return {udise:d.udise, nameEn:d.nameEn, nameBn:d.nameBn, estd:d.estd, indexNo:d.indexNo, hs:d.hs, vtc:d.vtc, landline:d.landline, mobile:d.mobile, email:d.email, addr:d.addr}; }
+function sharedSchoolSave(d){
+  try{
+    const k = String(d.udise||"").replace(/\D/g,"");
+    if(!fbAuth.currentUser || k.length<11 || !d.nameEn) return;
+    const o = {}; Object.entries(shStd(d)).forEach(([a,b])=>{ if(b!=null && String(b).trim()!=="") o[a]=String(b).trim(); }); o.udise = k;
+    const sig = JSON.stringify(o); if(sig===shSig) return; shSig = sig;
+    getFs().collection("tfhs").doc(SH_DOC).set({schools:{[k]:o}, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true})
+      .catch(e=>{ shSig=""; console.warn("School list not saved to Firebase:", e.message); });
+  }catch(e){}
+}
+async function sharedSchoolGet(code){
+  const k = String(code||"").replace(/\D/g,"");
+  if(!fbAuth.currentUser || k.length<5) return null;
+  const snap = await getFs().collection("tfhs").doc(SH_DOC).get();
+  const sc = (snap.exists && snap.data().schools) || {};
+  return sc[k] || null;
+}
+async function sharedAutofillIntoForm(){
+  const code = normDise(current.diseCode); if(code.length<11) return;
+  let s = null; try{ s = await sharedSchoolGet(code); }catch(e){ return; }
+  if(!s){
+    if(!padDbMatch(current.schoolName) && padIsNA(current.schoolNameBn))
+      flashStatus("UDISE "+code+" is not in the shared school list yet. The UDISE+ website cannot be read automatically (no public service, captcha) - fill the school details once; they are saved to Firebase for pension, sb and arrear.", "err");
+    return;
+  }
+  const map = {schoolName:s.nameEn, schoolNameBn:s.nameBn, schoolEstd:s.estd, schoolIndexNo:s.indexNo, schoolHsCode:s.hs, schoolVtcCode:s.vtc,
+               schoolLandline:s.landline, schoolMail:s.email, hoiMobile:s.mobile, schoolAddress:s.addr};
+  let n = 0;
+  Object.keys(map).forEach(k=>{
+    if(padIsNA(current[k]) && !padIsNA(map[k])){ current[k] = String(map[k]).trim(); n++;
+      const el = $('[data-field="'+k+'"]'); if(el) el.value = current[k]; }
+  });
+  if(n){ applyFieldRules(); dirty = true; updateSaveStatus(); flashStatus("School details filled from the shared school list (UDISE "+code+"): "+n+" field"+(n>1?"s":"")+".", "ok"); }
+}
+
 function padHeadHtml(t){
   const d = padData(t), e = x=>escapeHtml(x);
+  sharedSchoolSave(d);
   const info = [["INDEX NO",d.indexNo],["UDISE",d.udise],["H.S. CODE",d.hs],["VTC CODE",d.vtc]].filter(x=>x[1]);
-  const infoHtml = info.length ? `<div class="ph-info">${info.map((x,i)=>(i?`<span class="sep">|</span>`:"")+`<span>${x[0]} : ${e(x[1])}</span>`).join("")}</div>` : "";
-  const row = [];
-  if(d.landline) row.push(`<span>☎ Landline : <b>${e(d.landline)}</b></span>`);
-  if(d.mobile) row.push(`<span>📞 <b>${e(d.mobile)}</b> (${e(d.label)})</span>`);
-  if(d.email) row.push(`<span>📧 ${e(d.email)}</span>`);
-  const rowHtml = row.length ? `<div class="ph-row">${row.join('<span class="sep"></span>')}</div>` : "";
-  const addrHtml = d.addr ? `<div class="ph-addr">${e(d.addr)}</div>` : "";
+  const infoPt = info.length ? padFit(info.map(x=>x[0]+" : "+x[1]), 700, 8.5, 6, PAD_W, (info.length*2-2)*6+(info.length-1)+6.5) : 8.5;
+  const infoHtml = info.length ? `<div class="ph-info" style="font-size:${infoPt}pt">${info.map((x,i)=>(i?`<span class="sep">|</span>`:"")+`<span>${x[0]} : ${e(x[1])}</span>`).join("")}</div>` : "";
+  const row = [], rowT = [];
+  if(d.landline){ rowT.push("\u260e Landline : "+d.landline); row.push(`<span>\u260e Landline : <b>${e(d.landline)}</b></span>`); }
+  if(d.mobile){ rowT.push("\ud83d\udcde "+d.mobile+" ("+d.label+")"); row.push(`<span>\ud83d\udcde <b>${e(d.mobile)}</b> (${e(d.label)})</span>`); }
+  if(d.email){ rowT.push("\ud83d\udce7 "+d.email); row.push(`<span>\ud83d\udce7 ${e(d.email)}</span>`); }
+  const rowPt = rowT.length ? padFit(rowT, 600, 8.5, 6, PAD_W-6, (rowT.length*2-2)*4+1) : 8.5;
+  const rowHtml = row.length ? `<div class="ph-row" style="font-size:${rowPt}pt">${row.join('<span class="sep"></span>')}</div>` : "";
+  const addrPt = d.addr ? padFit(d.addr, 700, 10.5, 8, PAD_W-6) : 10.5;
+  const addrHtml = d.addr ? `<div class="ph-addr" style="font-size:${addrPt}pt">${e(d.addr)}</div>` : "";
   const contact = (addrHtml||rowHtml) ? `<div class="ph-contact">${addrHtml}${rowHtml}</div>` : "";
+  const enPt = d.nameEn ? padFit(d.nameEn.toUpperCase(), 800, 19, 11, PAD_W-4, 0, 0.3) : 19;
+  const bnPt = d.nameBn ? padFit(d.nameBn, 800, 16, 9.5, PAD_W-4) : 16;
   return `<div class="pad-head">${infoHtml}<div class="ph-box"><div class="ph-title">`
-    + (d.nameEn ? `<div class="ph-en">${e(d.nameEn)}</div>` : "")
-    + (d.nameBn ? `<div class="ph-bn">${e(d.nameBn)}</div>` : "")
+    + (d.nameEn ? `<div class="ph-en" style="font-size:${enPt}pt">${e(d.nameEn)}</div>` : "")
+    + (d.nameBn ? `<div class="ph-bn" style="font-size:${bnPt}pt">${e(d.nameBn)}</div>` : "")
     + (d.estd ? `<div class="ph-estd">Estd. ${e(d.estd)}</div>` : "")
     + `</div>${contact}</div>`
     + `<div class="ph-memo"><div>Memo No. :<span class="mb">&nbsp;</span></div><div>Date :<span class="mb">&nbsp;</span></div></div></div>`;
@@ -4441,6 +4498,7 @@ function applySchoolAutofill(rec, opts){
 }
 function schoolAutofillIntoForm(){
   const r = applySchoolAutofill(current, {ask:true});
+  sharedAutofillIntoForm();
   if(!r || !r.n) return;
   r.keys.forEach(k=>{ const el = $('[data-field="'+k+'"]'); if(el) el.value = current[k]||""; });
   applyFieldRules(); dirty = true; updateSaveStatus();
