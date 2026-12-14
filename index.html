@@ -1863,15 +1863,15 @@ function docSBEmploymentCertText(t,c){
   const st = t.spouseStatus;
   const me = proper(t.staffName);
   const ownHra = `HRA drawn by ${me} is as per Grant-in-Aid rules and within the prescribed limit throughout ${hisHer(g)} service.`;
-  const noSpHra = `no House Rent Allowance is or was drawn by any spouse for the same period or on account of ${me}`;
+  const noSpHra = `no House Rent Allowance is or was drawn by any spouse for the same period or on account of ${himHer(g)}`;
   if(st==="HOUSEWIFE" || st==="NOT IN SERVICE"){
     const cond = (st==="HOUSEWIFE" && g==="MALE") ? "a Housewife and not in service" : "not in service";
-    return `Certified that ${blank(proper(t.spouseName))}; ${wifeHusband(g)} of ${me} is ${cond}. ${heShe(sg)} was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / Local body, Educational Institution, etc. at anywhere and anytime, since or before marriage; hence no House Rent Allowance is or was drawn by ${himHer(sg)} for the same period or on account of ${me}. ${ownHra}`;
+    return `Certified that ${blank(proper(t.spouseName))}; ${wifeHusband(g)} of ${me} is ${cond}. ${heShe(sg)} was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / Local body, Educational Institution, etc. at anywhere and anytime, since or before marriage; hence no House Rent Allowance is or was drawn by ${himHer(sg)} for the same period or on account of ${himHer(g)}. ${ownHra}`;
   }
   if(st==="UN MARRIED") return `Certified that ${me} is Unmarried and has no spouse; hence ${noSpHra}. ${ownHra}`;
   if(st==="WIDOW" || st==="WIDOWER") return `Certified that ${me} is a ${st==="WIDOW"?"Widow":"Widower"} and has no spouse living; hence ${noSpHra}. ${ownHra}`;
   if(st==="DIVORCED") return `Certified that ${me} is Divorced and has no spouse; hence ${noSpHra}. ${ownHra}`;
-  if(st==="SEPARATED") return `Certified that ${me} is living separately from ${hisHer(g)} spouse and no House Rent Allowance is or was drawn by the spouse for the same period or on account of ${me}. ${ownHra}`;
+  if(st==="SEPARATED") return `Certified that ${me} is living separately from ${hisHer(g)} spouse and no House Rent Allowance is or was drawn by the spouse for the same period or on account of ${himHer(g)}. ${ownHra}`;
   return "";
 }
 
@@ -2929,6 +2929,8 @@ function renderDocs(){
   let edited = DOC_EDITS[docKey()];
   /* Enclosure D/E: ignore edits saved from the older (non-format) layout */
   if(edited && (activeDoc==="D" || activeDoc==="E") && edited.indexOf('data-fmt="encl-v3"') < 0) edited = null;
+  /* Spouse / HRA documents: ignore saved edits made from the older wording ("no question for drawn…", both-ways Yes/No text) so the corrected auto text shows */
+  if(edited && ["HRAC","SB","HRAD","DECLHRA","EMPHRA"].includes(activeDoc) && /no question for drawn|ALSO drawn by|Delete whichever is not applicable/.test(edited)) edited = null;
   let html = edited || (activeRenderer ? activeRenderer(current, c) : "");
   const fonts = ["Lucida Bright","Lucida Sans","Times New Roman","Arial","Calibri","Cambria","Georgia","Verdana","Tahoma","Trebuchet MS","Courier New","Nirmala UI","Segoe UI","Garamond","Bookman Old Style","Century Gothic"];
   const sizes = [8,9,10,11,12,13,14,16,18,20,22,24,28,32,36,48];
