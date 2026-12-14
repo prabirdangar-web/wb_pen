@@ -1806,10 +1806,18 @@ function docHRAD(t,c){
   const spRel = wifeHusband(g);
   
   let bodyText = "";
-  if(t.spouseStatus === "UN MARRIED"){
-    bodyText = "I am unmarried. No HRA is drawn for spouse. HRA drawn by me is within GA rules.";
-  } else if(["HOUSEWIFE","NOT IN SERVICE"].includes(t.spouseStatus)){
-    bodyText = `my ${spRel} ${blank(proper(t.spouseName))} is not in service and hence no question for drawn of HRA by spouse. HRA drawn / being drawn by me is within the prescribed Grant-in-Aid rules.`;
+  const stx = t.spouseStatus;
+  const ownG = `HRA drawn / being drawn by me is within the prescribed Grant-in-Aid rules.`;
+  if(stx === "UN MARRIED"){
+    bodyText = `I am unmarried and have no spouse; hence no HRA is or was drawn by any spouse for the same period or on account of me. ${ownG}`;
+  } else if(stx === "WIDOW" || stx === "WIDOWER"){
+    bodyText = `I am a ${stx==="WIDOW"?"widow":"widower"} and have no spouse living; hence no HRA is or was drawn by any spouse for the same period or on account of me. ${ownG}`;
+  } else if(stx === "DIVORCED"){
+    bodyText = `I am divorced and have no spouse; hence no HRA is or was drawn by any spouse for the same period or on account of me. ${ownG}`;
+  } else if(stx === "SEPARATED"){
+    bodyText = `I am living separately from my spouse and no HRA is or was drawn by the spouse for the same period or on account of me. ${ownG}`;
+  } else if(["HOUSEWIFE","NOT IN SERVICE"].includes(stx)){
+    bodyText = `my ${spRel} ${blank(proper(t.spouseName))} is not in service and was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / local body or Educational Institution; hence no HRA is or was drawn by my ${spRel} for the same period or on account of me. ${ownG}`;
   } else {
     bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} is serving as ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))}, retiring on ${fmtD(c.spouseDor,"dd-mm-yyyy")}. HRA drawn by both of us is within GA rules${Number(t.hraOverdrawn)>0?`. Excess HRA of Rs.${inr(t.hraOverdrawn)} refunded via TR-7 ${safe(t.challanNoDate)}`:"."}`;
   }
@@ -1855,14 +1863,15 @@ function docSBEmploymentCertText(t,c){
   const st = t.spouseStatus;
   const me = proper(t.staffName);
   const ownHra = `HRA drawn by ${me} is as per Grant-in-Aid rules and within the prescribed limit throughout ${hisHer(g)} service.`;
+  const noSpHra = `no House Rent Allowance is or was drawn by any spouse for the same period or on account of ${me}`;
   if(st==="HOUSEWIFE" || st==="NOT IN SERVICE"){
-    const cond = (st==="HOUSEWIFE" && g==="MALE") ? "Housewife and not in service" : "not in service";
-    return `Certified that ${blank(proper(t.spouseName))}; ${wifeHusband(g)} of ${me} is ${cond}. ${heShe(sg)} was not engaged in any service under the Government of India or any State Government Undertaking or any statutory or Local body, Educational Institution, etc. at anywhere and anytime since or before their marriage, and hence no question for drawn of HRA by ${himHer(sg)}. ${ownHra}`;
+    const cond = (st==="HOUSEWIFE" && g==="MALE") ? "a Housewife and not in service" : "not in service";
+    return `Certified that ${blank(proper(t.spouseName))}; ${wifeHusband(g)} of ${me} is ${cond}. ${heShe(sg)} was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / Local body, Educational Institution, etc. at anywhere and anytime, since or before marriage; hence no House Rent Allowance is or was drawn by ${himHer(sg)} for the same period or on account of ${me}. ${ownHra}`;
   }
-  if(st==="UN MARRIED") return `Certified that ${me} is Unmarried and hence no question for drawn of HRA by any spouse. ${ownHra}`;
-  if(st==="WIDOW" || st==="WIDOWER") return `Certified that ${me} is a ${st==="WIDOW"?"Widow":"Widower"} and has no spouse living, hence no question for drawn of HRA by spouse. ${ownHra}`;
-  if(st==="DIVORCED") return `Certified that ${me} is Divorced and has no spouse, hence no question for drawn of HRA by spouse. ${ownHra}`;
-  if(st==="SEPARATED") return `Certified that ${me} is living separately from ${hisHer(g)} spouse and no HRA is being drawn by the spouse on account of ${himHer(g)}, hence no question for drawn of HRA by spouse. ${ownHra}`;
+  if(st==="UN MARRIED") return `Certified that ${me} is Unmarried and has no spouse; hence ${noSpHra}. ${ownHra}`;
+  if(st==="WIDOW" || st==="WIDOWER") return `Certified that ${me} is a ${st==="WIDOW"?"Widow":"Widower"} and has no spouse living; hence ${noSpHra}. ${ownHra}`;
+  if(st==="DIVORCED") return `Certified that ${me} is Divorced and has no spouse; hence ${noSpHra}. ${ownHra}`;
+  if(st==="SEPARATED") return `Certified that ${me} is living separately from ${hisHer(g)} spouse and no House Rent Allowance is or was drawn by the spouse for the same period or on account of ${me}. ${ownHra}`;
   return "";
 }
 
@@ -2427,7 +2436,8 @@ function docEMPLOAN(t,c){
 
 /* No spouse at all (unmarried / widow / widower / divorced): spouse-HRA is always "No" */
 function hasNoSpouse(t){ return ["UN MARRIED","WIDOW","WIDOWER","DIVORCED"].includes(t.spouseStatus); }
-function spouseHraChoice(t){ return hasNoSpouse(t) ? "NO" : t.declSpouseHra; }
+function spouseNotInService(t){ return ["HOUSEWIFE","NOT IN SERVICE"].includes(t.spouseStatus); }
+function spouseHraChoice(t){ return (hasNoSpouse(t) || spouseNotInService(t)) ? "NO" : t.declSpouseHra; }
 /* Excess-HRA choice: if not chosen and no overdrawn amount is on record, treat as "No" (so no both-ways text is printed) */
 function excessHraChoice(t){ return t.declHraExcess || (Number(t.hraOverdrawn)>0 ? "" : "NO"); }
 
@@ -2446,18 +2456,20 @@ function hraDeclItems(t,c,fp){
   } else if(st==="HOUSEWIFE" || st==="NOT IN SERVICE"){
     items.push(`${My} ${rel}, ${blank(proper(t.spouseName))}, is not in service and was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / local body or Educational Institution.`);
   } else if(st==="UN MARRIED"){
-    items.push(`${be} unmarried and hence there is no spouse to draw any House Rent Allowance.`);
+    items.push(`${be} unmarried and ${has} no spouse; hence no House Rent Allowance is or was drawn by any spouse for the same period or on account of ${me}.`);
   } else if(st==="WIDOW" || st==="WIDOWER"){
-    items.push(`${be} a ${st==="WIDOW"?"widow":"widower"} and ${has} no spouse living, hence no HRA is drawn by any spouse.`);
+    items.push(`${be} a ${st==="WIDOW"?"widow":"widower"} and ${has} no spouse living; hence no House Rent Allowance is or was drawn by any spouse for the same period or on account of ${me}.`);
   } else if(st==="DIVORCED"){
-    items.push(`${be} divorced and ${has} no spouse, hence no HRA is drawn by any spouse.`);
+    items.push(`${be} divorced and ${has} no spouse; hence no House Rent Allowance is or was drawn by any spouse for the same period or on account of ${me}.`);
   } else if(st==="SEPARATED"){
-    items.push(`${be} living separately from ${my} spouse, and no HRA is drawn by the spouse on account of ${me}.`);
+    items.push(`${be} living separately from ${my} spouse.`);
   } else {
     items.push(`${My} spouse status: ${blank(st)}.`);
   }
   if(hasNoSpouse(t)){
-    items.push(`No House Rent Allowance is or was drawn by any spouse for the same period or on account of ${me}, as ${be} ${st==="UN MARRIED"?"unmarried":(st==="WIDOW"?"a widow":(st==="WIDOWER"?"a widower":"divorced"))} and ${has} no spouse.`);
+    /* already covered in the item above */
+  } else if(spouseNotInService(t)){
+    items.push(`No House Rent Allowance is or was drawn by ${my} ${rel} for the same period or on account of ${me}, as ${my} ${rel} is not in service.`);
   } else {
     items.push(declYN(t.declSpouseHra,
       `House Rent Allowance is / was ALSO drawn by ${my} spouse for the same period`,
