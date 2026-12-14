@@ -2437,7 +2437,7 @@ function docEMPLOAN(t,c){
 /* No spouse at all (unmarried / widow / widower / divorced): spouse-HRA is always "No" */
 function hasNoSpouse(t){ return ["UN MARRIED","WIDOW","WIDOWER","DIVORCED"].includes(t.spouseStatus); }
 function spouseNotInService(t){ return ["HOUSEWIFE","NOT IN SERVICE"].includes(t.spouseStatus); }
-function spouseHraChoice(t){ return (hasNoSpouse(t) || spouseNotInService(t)) ? "NO" : t.declSpouseHra; }
+function spouseHraChoice(t){ return (hasNoSpouse(t) || spouseNotInService(t)) ? "NO" : (t.declSpouseHra || "NO"); }
 /* Excess-HRA choice: if not chosen and no overdrawn amount is on record, treat as "No" (so no both-ways text is printed) */
 function excessHraChoice(t){ return t.declHraExcess || (Number(t.hraOverdrawn)>0 ? "" : "NO"); }
 
@@ -2471,7 +2471,7 @@ function hraDeclItems(t,c,fp){
   } else if(spouseNotInService(t)){
     items.push(`No House Rent Allowance is or was drawn by ${my} ${rel} for the same period or on account of ${me}, as ${my} ${rel} is not in service.`);
   } else {
-    items.push(declYN(t.declSpouseHra,
+    items.push(declYN(spouseHraChoice(t),
       `House Rent Allowance is / was ALSO drawn by ${my} spouse for the same period`,
       `No House Rent Allowance is or was drawn by ${my} spouse for the same period or on account of ${me}`) + ".");
   }
