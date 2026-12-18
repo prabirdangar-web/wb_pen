@@ -929,11 +929,12 @@ const SECTIONS = [
     {id:"nomineePrimary", label:"Primary Nominee in Encl. D / E (Col. 1) — use when UN MARRIED / no spouse", type:"select", options:["AUTO","SELF","SPOUSE","NOMINEE 1"], hint:"AUTO = Spouse if any, otherwise the employee himself/herself. SELF = employee. SPOUSE = spouse. NOMINEE 1 = first person in the Nominees section below (e.g. Father / Mother / Brother / Sister) becomes Col. 1 and Nominee 2 / 3 become the alternate nominees."},
     {id:"spouseName", label:"Spouse Name", type:"text"},
     {id:"spouseRelation", label:"Spouse Relation", type:"select", options:["WIFE","HUSBAND"]},
-    {id:"spouseStatus", label:"Spouse Status", type:"select", options:["IN SERVICE","HOUSEWIFE","NOT IN SERVICE","UN MARRIED","WIDOW","WIDOWER","DIVORCED","SEPARATED"]},
-    {id:"spouseOffice", label:"Spouse Office Name &amp; Address (if in service)", type:"textarea"},
-    {id:"spouseDept", label:"Spouse Department (if in service)", type:"text"},
-    {id:"spouseDoj", label:"Spouse Date of Joining (if in service)", type:"date"},
-    {id:"spouseDesignation", label:"Spouse Designation (if in service)", type:"text"},
+    {id:"spouseStatus", label:"Spouse Status", type:"select", options:["IN SERVICE","RETIRED","HOUSEWIFE","NOT IN SERVICE","UN MARRIED","WIDOW","WIDOWER","DIVORCED","SEPARATED"]},
+    {id:"spouseOffice", label:"Spouse Office Name &amp; Address (if in service / retired — last office)", type:"textarea"},
+    {id:"spouseDept", label:"Spouse Department (if in service / retired)", type:"text"},
+    {id:"spouseDoj", label:"Spouse Date of Joining (if in service / retired)", type:"date"},
+    {id:"spouseDesignation", label:"Spouse Designation (if in service / retired — e.g. ASSISTANT TEACHER)", type:"text"},
+    {id:"spouseRetireDate", label:"Spouse Date of Retirement (only if Spouse Status = RETIRED)", type:"date", hint:"Spouse HRA is treated as drawn only up to this date. Leave blank to use superannuation date calculated from Spouse DOB."},
     {id:"spouseDob", label:"Spouse Date of Birth", type:"date"},
     {id:"selfSpouseAddress", label:"Self / Spouse Residential Address", type:"textarea"},
     {id:"spouseBankName", label:"Spouse Bank Name", type:"text"},
@@ -1274,6 +1275,7 @@ function compute(t){
   c.dor = calcSuperannuation(t.dob);
   c.dorStr = c.dor ? `${c.dor.getFullYear()}-${String(c.dor.getMonth()+1).padStart(2,"0")}-${String(c.dor.getDate()).padStart(2,"0")}` : "";
   c.spouseDor = calcSuperannuation(t.spouseDob);
+  if(t.spouseStatus==="RETIRED" && t.spouseRetireDate){ const rd=toDate(t.spouseRetireDate); if(rd) c.spouseDor=rd; }
 
   const doj = toDate(t.dojFirst);
   c.serviceY = doj && c.dor ? dateDiffY(doj, c.dor) : 0;
@@ -1818,6 +1820,8 @@ function docHRAD(t,c){
     bodyText = `I am living separately from my spouse and no HRA is or was drawn by the spouse for the same period or on account of me. ${ownG}`;
   } else if(["HOUSEWIFE","NOT IN SERVICE"].includes(stx)){
     bodyText = `my ${spRel} ${blank(proper(t.spouseName))} is not in service and was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / local body or Educational Institution; hence no HRA is or was drawn by my ${spRel} for the same period or on account of me. ${ownG}`;
+  } else if(stx === "RETIRED"){
+    bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} served as ${spouseRetiredText(t,c)}. HRA drawn by both of us during the period of overlapping service was within GA rules${Number(t.hraOverdrawn)>0?`. Excess HRA of Rs.${inr(t.hraOverdrawn)} refunded via TR-7 ${safe(t.challanNoDate)}`:""}; after the retirement of my ${spRel}, no HRA is or was drawn by ${himHer(g==="MALE"?"FEMALE":"MALE")} for the same period or on account of me. ${ownG}`;
   } else {
     bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} is serving as ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))}, retiring on ${fmtD(c.spouseDor,"dd-mm-yyyy")}. HRA drawn by both of us is within GA rules${Number(t.hraOverdrawn)>0?`. Excess HRA of Rs.${inr(t.hraOverdrawn)} refunded via TR-7 ${safe(t.challanNoDate)}`:"."}`;
   }
@@ -1859,6 +1863,9 @@ function docSBEmploymentCertText(t,c){
   const sg = g==="MALE" ? "FEMALE" : "MALE";
   if(t.spouseStatus==="IN SERVICE"){
     return `Certified that ${blank(proper(t.spouseName))}; ${wifeHusband(g)} of ${proper(t.staffName)} is serving / served to the post of ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under the ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))} and to be retired on ${fmtD(c.spouseDor,"dd-mm-yyyy")}. House Rent drawn by both of them is as per GA rules and within the prescribed limit throughout their service.`;
+  }
+  if(t.spouseStatus==="RETIRED"){
+    return `Certified that ${blank(proper(t.spouseName))}; ${wifeHusband(g)} of ${proper(t.staffName)} served as ${spouseRetiredText(t,c)}. House Rent drawn by both of them during the period of overlapping service was as per GA rules and within the prescribed limit. After retirement, no House Rent Allowance is or was drawn by ${blank(proper(t.spouseName))} for the same period or on account of ${himHer(g)}; HRA drawn by ${proper(t.staffName)} is as per Grant-in-Aid rules throughout ${hisHer(g)} service.`;
   }
   const st = t.spouseStatus;
   const me = proper(t.staffName);
@@ -2028,7 +2035,8 @@ function docFLP(t,c){
         "Age proof and all academic certificates.",
         "Approval(s) of appointment.",
         "All I.P.F.(s) of ROPA 1998, 2009, 2019 (original + one xerox).",
-        t.spouseStatus==="IN SERVICE" ? "Declaration and statement of HRA jointly drawn by employee and spouse." : "",
+        (t.spouseStatus==="IN SERVICE"||t.spouseStatus==="RETIRED") ? "Declaration and statement of HRA jointly drawn by employee and spouse." : "",
+        t.spouseStatus==="RETIRED" ? "Copy of spouse's retirement order / P.P.O. (proof of date of retirement)." : "",
         "Certificate regarding employment / non-employment of spouse and HRA.",
         "Pay Certificate (Part-C).",
         "No Liabilities Certificate.",
@@ -2436,6 +2444,10 @@ function docEMPLOAN(t,c){
 
 /* No spouse at all (unmarried / widow / widower / divorced): spouse-HRA is always "No" */
 function hasNoSpouse(t){ return ["UN MARRIED","WIDOW","WIDOWER","DIVORCED"].includes(t.spouseStatus); }
+function spouseRetired(t){ return t.spouseStatus==="RETIRED"; }
+function spouseRetiredText(t,c){
+  return `${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} from ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))} and retired from service on ${c.spouseDor?fmtD(c.spouseDor,"dd-mm-yyyy"):blank("")}`;
+}
 function spouseNotInService(t){ return ["HOUSEWIFE","NOT IN SERVICE"].includes(t.spouseStatus); }
 function spouseHraChoice(t){ return (hasNoSpouse(t) || spouseNotInService(t)) ? "NO" : (t.declSpouseHra || "NO"); }
 /* Excess-HRA choice: if not chosen and no overdrawn amount is on record, treat as "No" (so no both-ways text is printed) */
@@ -2453,6 +2465,8 @@ function hraDeclItems(t,c,fp){
   const items = [];
   if(st==="IN SERVICE"){
     items.push(`${My} ${rel}, ${spT} ${blank(proper(t.spouseName))}, ${retired?"served":"is serving"} as ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))}${c.spouseDor?` and is due to retire on ${fmtD(c.spouseDor,"dd-mm-yyyy")}`:""}.`);
+  } else if(st==="RETIRED"){
+    items.push(`${My} ${rel}, ${spT} ${blank(proper(t.spouseName))}, served as ${spouseRetiredText(t,c)}. Since retirement ${heshe(g==="MALE"?"FEMALE":"MALE")} is not in service and draws no House Rent Allowance.`);
   } else if(st==="HOUSEWIFE" || st==="NOT IN SERVICE"){
     items.push(`${My} ${rel}, ${blank(proper(t.spouseName))}, is not in service and was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / local body or Educational Institution.`);
   } else if(st==="UN MARRIED"){
@@ -2470,6 +2484,10 @@ function hraDeclItems(t,c,fp){
     /* already covered in the item above */
   } else if(spouseNotInService(t)){
     items.push(`No House Rent Allowance is or was drawn by ${my} ${rel} for the same period or on account of ${me}, as ${my} ${rel} is not in service.`);
+  } else if(st==="RETIRED"){
+    items.push(declYN(spouseHraChoice(t),
+      `House Rent Allowance was ALSO drawn by ${my} ${rel} for the same period (during ${my} ${rel}'s service, before retirement${c.spouseDor?` on ${fmtD(c.spouseDor,"dd-mm-yyyy")}`:""})`,
+      `No House Rent Allowance was drawn by ${my} ${rel} for the same period or on account of ${me}, and none is drawn after ${my} ${rel}'s retirement`) + ".");
   } else {
     items.push(declYN(spouseHraChoice(t),
       `House Rent Allowance is / was ALSO drawn by ${my} spouse for the same period`,
@@ -2815,7 +2833,8 @@ function applyFieldRules(){
   if(!["declSpouseHra","declHraExcess"].some(k=>(k==="declSpouseHra"?spouseHraChoice(current):excessHraChoice(current))==="YES")) off.add("declHraDetails");
   if(hasNoSpouse(current)) off.add("declSpouseHra");
   if(!isHoi) CHARGE_FIELDS.concat(ADMIN_FIELDS).forEach(f=>off.add(f));
-  if(st !== "IN SERVICE") SPOUSE_SERVICE_FIELDS.forEach(f=>off.add(f));
+  if(st !== "IN SERVICE" && st !== "RETIRED") SPOUSE_SERVICE_FIELDS.forEach(f=>off.add(f));
+  if(st !== "RETIRED") off.add("spouseRetireDate");
   if(["UN MARRIED","WIDOW","WIDOWER","DIVORCED"].includes(st)) SPOUSE_PERSONAL_FIELDS.forEach(f=>off.add(f));
   $$("[data-field]").forEach(el=>{
     const dis = off.has(el.dataset.field);
@@ -2884,7 +2903,7 @@ function renderSummary(){
 const LETTERHEAD_DOCS = new Set(["HRAC","NOLIACERT","RESC","CHO","CPC","FLP","FLCHO","FLNOLIACPC","FLNOLIA","DECLCASE","DECLLOAN","DECLHRA"]);
 function visibleDocs(t){
   const hoi = isApplicantHmOrTic(t);
-  const spIn = t.spouseStatus === "IN SERVICE";
+  const spIn = t.spouseStatus === "IN SERVICE" || t.spouseStatus === "RETIRED";
   return DOC_LIST.filter(d =>
     (hoi || !["FLCHO","CHO"].includes(d.id)) &&      // charge hand-over papers only for HM / TIC
     (spIn || d.id !== "HRAD")                        // HRA declaration only when spouse is in service
@@ -3423,7 +3442,7 @@ const EXCEL_FIELD_MAP={
 "EXISTING INCREMENT DATE":"existingIncrementDate","EXISTING INCREMENT AMOUNT":"existingIncrementAmount","LAST INCREMENT DATE":"lastIncrementDate",
 "SPOUSE NAME":"spouseName","SPOUSE":"spouseRelation","SPOUSE STATUS":"spouseStatus",
 "OFFICE NAME & ADDRESS [SPOUSE]":"spouseOffice","OFFICE NAME & ADDRESS [ IF SPOUSE STATUS IN SERVICE]":"spouseOffice","DEPARTMENT":"spouseDept",
-"SPOUSE DOJ":"spouseDoj","SPOUSE DESIGNATION":"spouseDesignation","SPOUSE DOB":"spouseDob","SELF / SPOUSE ADDRESS":"selfSpouseAddress",
+"SPOUSE DOJ":"spouseDoj","SPOUSE DATE OF RETIREMENT":"spouseRetireDate","SPOUSE DOR":"spouseRetireDate","SPOUSE DESIGNATION":"spouseDesignation","SPOUSE DOB":"spouseDob","SELF / SPOUSE ADDRESS":"selfSpouseAddress",
 "PRIMARY NOMINEE":"nomineePrimary","SON/DOUGHTER NAME-1":"child1Name","SON/DOUGHTER-1":"child1Relation","SON/DOUGHTER DOB-1":"child1Dob",
 "SON/DOUGHTER NAME-2":"child2Name","SON/DOUGHTER-2":"child2Relation","SON/DOUGHTER DOB-2":"child2Dob",
 "SON/DOUGHTER NAME-3":"child3Name","SON/DOUGHTER-3":"child3Relation","SON/DOUGHTER DOB-3":"child3Dob",
@@ -3452,7 +3471,7 @@ const EXCEL_FIELD_MAP={
     "PREVIOUS SCHOOL (S) POSTS-2":"prevSchoolPost2","PREV SCHOOL POST-2":"prevSchoolPost2"
   });
 })();
-const EXCEL_DATE_FIELDS=new Set(["schoolRecognisedDate","dob","dojFirst","dojPrevSchool2","dojThisSchool","spouseDoj","spouseDob","child1Dob","child2Dob","child3Dob","lastIncrementDate","existingIncrementDate","chargeHandOverDate","ticChargeFrom","declDate"]);
+const EXCEL_DATE_FIELDS=new Set(["schoolRecognisedDate","dob","dojFirst","dojPrevSchool2","dojThisSchool","spouseDoj","spouseRetireDate","spouseDob","child1Dob","child2Dob","child3Dob","lastIncrementDate","existingIncrementDate","chargeHandOverDate","ticChargeFrom","declDate"]);
 function normalizeExcelLabel(v){
   return String(v??"").replace(/\u00a0/g," ").replace(/\r?\n/g," ").replace(/\s+/g," ").trim().toUpperCase()
     .replace(/[：:]+$/,"").replace(/\s*[：:]\s*/g,":");
@@ -4720,6 +4739,7 @@ function certApply(rec){
   if(noSp) CERT_LINK_NOTE = "Spouse status is “"+sp+"” — the certificate is auto-set for the employee’s own identity. Father’s / guardian’s name is not in the record; type it in the left panel.";
   else if(!rec.spouseName) CERT_LINK_NOTE = "This record has no spouse name yet — fill it in the Enter Data tab or here.";
   else if(sp==="IN SERVICE") CERT_LINK_NOTE = "⚠ This record shows the spouse is IN SERVICE. This certificate is only for a spouse who is not employed.";
+  else if(sp==="RETIRED") CERT_LINK_NOTE = "⚠ This record shows the spouse is RETIRED (earlier in service). This certificate is only for a spouse who was never employed — use the spouse employment & HRA certificate in the Documents tab instead.";
   else if(sp==="SEPARATED") CERT_LINK_NOTE = "⚠ Spouse status in the record is “"+sp+"”. Check that this certificate is needed.";
   else if(!rec.selfSpouseAddress) CERT_LINK_NOTE = "No address in the record — type it below.";
   certSave();
