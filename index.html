@@ -900,8 +900,21 @@ const SECTIONS = [
     {id:"halfPayLeave", label:"Half Pay Leave (days)", type:"text"},
     {id:"extraOrdinaryLeave", label:"Extra Ordinary Leave (days)", type:"text"},
     {id:"specialLeave", label:"Special Leave (days)", type:"text"},
-    {id:"hraOverdrawn", label:"HRA / Salary Overdrawn, if any (Rs.)", type:"number"},
-    {id:"challanNoDate", label:"Challan No. &amp; Date (if refunded)", type:"text"}
+    {id:"od1Head", label:"Overdrawn Entry 1 &mdash; Head", type:"select", options:["HRA","SALARY","OTHER ALLOWANCE"],hint:"Overdrawn / excess HRA or salary &mdash; up to 3 separate entries (one per challan / TR-7). Refunded entries appear as REFUNDED in the declarations, certificates and pay certificate; pending ones are shown as to be recovered from gratuity."},
+    {id:"od1Amount", label:"Entry 1 &mdash; Amount overdrawn (Rs.)", type:"number"},
+    {id:"od1Challan", label:"Entry 1 &mdash; Challan / TR-7 No.", type:"text"},
+    {id:"od1Date", label:"Entry 1 &mdash; Challan Date", type:"date"},
+    {id:"od1Status", label:"Entry 1 &mdash; Status", type:"select", options:["REFUNDED","PENDING RECOVERY"]},
+    {id:"od2Head", label:"Overdrawn Entry 2 &mdash; Head", type:"select", options:["HRA","SALARY","OTHER ALLOWANCE"]},
+    {id:"od2Amount", label:"Entry 2 &mdash; Amount overdrawn (Rs.)", type:"number"},
+    {id:"od2Challan", label:"Entry 2 &mdash; Challan / TR-7 No.", type:"text"},
+    {id:"od2Date", label:"Entry 2 &mdash; Challan Date", type:"date"},
+    {id:"od2Status", label:"Entry 2 &mdash; Status", type:"select", options:["REFUNDED","PENDING RECOVERY"]},
+    {id:"od3Head", label:"Overdrawn Entry 3 &mdash; Head", type:"select", options:["HRA","SALARY","OTHER ALLOWANCE"]},
+    {id:"od3Amount", label:"Entry 3 &mdash; Amount overdrawn (Rs.)", type:"number"},
+    {id:"od3Challan", label:"Entry 3 &mdash; Challan / TR-7 No.", type:"text"},
+    {id:"od3Date", label:"Entry 3 &mdash; Challan Date", type:"date"},
+    {id:"od3Status", label:"Entry 3 &mdash; Status", type:"select", options:["REFUNDED","PENDING RECOVERY"]}
   ]
 },
 {
@@ -966,8 +979,8 @@ const SECTIONS = [
     {id:"declCasePending", label:"Any case pending against the teacher at any Court of Law? [Yes / No]", type:"select", options:["YES","NO"]},
     {id:"declPostLitigation", label:"Any litigation pending against the post he/she is working in? [Yes / No]", type:"select", options:["YES","NO"]},
     {id:"declClaimMatter", label:"Any matter related to his/her claim pending at any Court of Law? [Yes / No]", type:"select", options:["YES","NO"]},
-    {id:"declSpouseHra", label:"HRA also drawn by spouse for the same period (double HRA)? [Yes / No]", type:"select", options:["YES","NO"], hint:"Used in the matched HRA declarations (Employee + HOI). Normally NO."},
-    {id:"declHraExcess", label:"Any excess / overdrawn HRA pending recovery from the employee? [Yes / No]", type:"select", options:["YES","NO"]},
+    {id:"declSpouseHra", label:"Spouse (in service / retired): HRA drawn by spouse for the period of service?", type:"select", options:["DRAWN","NOT DRAWN"], hint:"DRAWN = HRA drawn by both within the prescribed Grant-in-Aid limit (default for in-service / retired spouse). Use NOT DRAWN only if the spouse really drew no HRA."},
+    {id:"declHraExcess", label:"Any excess / overdrawn HRA pending recovery? [Yes / No] (auto from Overdrawn Entries above when filled)", type:"select", options:["YES","NO"]},
     {id:"declHraDetails", label:"HRA details (period, amount, challan / TR-7 no. &amp; date) — if any Yes above", type:"textarea"},
     {id:"declCaseDetails", label:"Court case details (Case No., Court, Status) — if any Yes above", type:"textarea"},
     {id:"declBankLoan", label:"Outstanding personal loan to any Bank? [Yes / No]", type:"select", options:["YES","NO"]},
@@ -997,7 +1010,7 @@ function defaultRecord(){
   d.adminStatus = "President [M.C.]";
   d.hraMode = "PERCENT";
   d.commutationOpted = "YES";
-  d.declCasePending="NO"; d.declPostLitigation="NO"; d.declClaimMatter="NO"; d.declBankLoan="NO"; d.declSocietyLoan="NO"; d.declSpouseHra="NO"; d.declHraExcess="NO";
+  d.declCasePending="NO"; d.declPostLitigation="NO"; d.declClaimMatter="NO"; d.declBankLoan="NO"; d.declSocietyLoan="NO"; d.declSpouseHra="DRAWN"; d.declHraExcess="NO";
   d.hraPercentValue = "12";
   d.hraFixedAmount = "3600";
   d.spouseRelation = "WIFE";
@@ -1809,7 +1822,7 @@ function docHRAD(t,c){
   
   let bodyText = "";
   const stx = t.spouseStatus;
-  const ownG = `HRA drawn / being drawn by me is within the prescribed Grant-in-Aid rules.`;
+  const ownG = `HRA drawn / being drawn by me is as per the Grant-in-Aid rules and within the prescribed limit.`;
   if(stx === "UN MARRIED"){
     bodyText = `I am unmarried and have no spouse; hence no HRA is or was drawn by any spouse for the same period or on account of me. ${ownG}`;
   } else if(stx === "WIDOW" || stx === "WIDOWER"){
@@ -1821,11 +1834,14 @@ function docHRAD(t,c){
   } else if(["HOUSEWIFE","NOT IN SERVICE"].includes(stx)){
     bodyText = `my ${spRel} ${blank(proper(t.spouseName))} is not in service and was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / local body or Educational Institution; hence no HRA is or was drawn by my ${spRel} for the same period or on account of me. ${ownG}`;
   } else if(stx === "RETIRED"){
-    bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} served as ${spouseRetiredText(t,c)}. HRA drawn by both of us during the period of overlapping service was within GA rules${Number(t.hraOverdrawn)>0?`. Excess HRA of Rs.${inr(t.hraOverdrawn)} refunded via TR-7 ${safe(t.challanNoDate)}`:""}; after the retirement of my ${spRel}, no HRA is or was drawn by ${himHer(g==="MALE"?"FEMALE":"MALE")} for the same period or on account of me. ${ownG}`;
+    bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} served as ${spouseRetiredText(t,c)}. ${hraBothSentence(t,c,true)} ${ownG}`;
+  } else if(stx === "IN SERVICE" || !stx){
+    bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} is serving as ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))}, retiring on ${fmtD(c.spouseDor,"dd-mm-yyyy")}. ${hraBothSentence(t,c,true)} ${ownG}`;
   } else {
-    bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} is serving as ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))}, retiring on ${fmtD(c.spouseDor,"dd-mm-yyyy")}. HRA drawn by both of us is within GA rules${Number(t.hraOverdrawn)>0?`. Excess HRA of Rs.${inr(t.hraOverdrawn)} refunded via TR-7 ${safe(t.challanNoDate)}`:"."}`;
+    bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} is serving as ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))}, retiring on ${fmtD(c.spouseDor,"dd-mm-yyyy")}. ${hraBothSentence(t,c,true)} ${ownG}`;
   }
 
+  if(odEntries(t).length) bodyText += " "+odDeclSentence(t);
   return pageWrap(`
     <p><strong>To</strong></p>
     <p>The ${blank(recipient)}<br>${blank(proper(t.schoolName))}<br>${blank(proper(t.schoolAddress))}</p>
@@ -1859,6 +1875,10 @@ function docHRAC(t,c){
   `);
 }
 function docSBEmploymentCertText(t,c){
+  const base=docSBEmploymentCertText0(t,c);
+  return base + (odEntries(t).length ? " It is further certified that "+odDeclSentence(t).replace(/^Excess/,"excess") : "");
+}
+function docSBEmploymentCertText0(t,c){
   const g=t.gender;
   const sg = g==="MALE" ? "FEMALE" : "MALE";
   if(t.spouseStatus==="IN SERVICE"){
@@ -1902,17 +1922,13 @@ function docNOLIA(t,c){
         <li>No court case/ Departmental proceedings is pending against ${himHer(g)}.</li>
         <li>${heShe(g)} has no liability which is yet to be recovered from ${hisHer(g)} retirement benefit except those which have been mentioned in ${hisHer(g)} pay certificate. Following amount have to be recovered from the Gratuity and pension Relief in addition to the amount mentioned in ${hisHer(g)} pay certificate.<br>
           <div style="margin: 5px 0; padding-left: 15px;">
-            1. <strong>N.A.</strong> for <strong>N.A.</strong><br>
-            2. <strong>X</strong> for <strong>X</strong><br>
-            3. <strong>X</strong> for <strong>X</strong>
+            ${odNoliaLines(t,false)}
           </div>
         </li>
         <li>No Provisional pension and No Provisional Gratuity have been sanctioned to ${himHer(g)}. Provisional Gratuity of Rs. <strong>N.A.</strong> and Provisional pension @ Rs. <strong>N.A.</strong> p.m. for the period from <strong>N.A.</strong> To <strong>N.A.</strong> have been sanctioned and paid to ${himHer(g)}.</li>
         <li>Following amount have been mentioned in the pay certificate as to be recovered from the pensionary benefits.<br>
           <div style="margin: 5px 0; padding-left: 15px;">
-            i. Rs <strong>NIL</strong> for <strong>N.A.</strong><br>
-            ii. Rs <strong>X</strong> for <strong>X</strong><br>
-            iii. Rs <strong>X</strong> for <strong>X</strong>
+            ${odNoliaLines(t,true)}
           </div>
         </li>
       </ol>
@@ -1988,7 +2004,7 @@ function docPAYC(t,c){
       <p>Loans /Advances of Rs <strong>NIL</strong> was sanctioned for <strong>N.A.</strong> of which <strong>N.A.</strong> instalment have been recovered up to <strong>N.A.</strong> @Rs <strong>N.A.</strong> and further <strong>N.A.</strong> instalments @Rs. <strong>N.A.</strong> will be recovered up to the date of Superannuation leaving a balance of @Rs <strong>NIL</strong> as outstanding on the date of Superannuation to be recovered from Gratuity.</p>
       
       <p style="margin-top:12px;"><strong>OVERDRAWALS OF PAY AND ALLOWANCES ETC.</strong></p>
-      <p>${MrMrs(g)} <strong>${upper(blank(t.staffName))}</strong> had overdrawn an amount of Rs <strong>NIL</strong> on account of <strong>N.A.</strong> of which Rs. <strong>NIL</strong> shall be recovered up to the date of Superannuation leaving a balance of Rs. <strong>NIL</strong> as outstanding on the date of Superannuation to be covered from Gratuity.</p>
+      <p>${odPayCertHtml(t)}</p>
       
       <p style="margin-top:12px;">All outstanding dues, as on the date of Superannuation, shall be recovered from the amount of gratuity and relief on pension straightway by the Director of Pension, Provident Fund &amp; Group Ins.</p>
       
@@ -2041,7 +2057,7 @@ function docFLP(t,c){
         "Pay Certificate (Part-C).",
         "No Liabilities Certificate.",
         "Spouse particulars (proof of DOB, marriage, etc.).",
-        "Refund / adjustment of overpayment of salary, if any.",
+        odEntries(t).length ? `Copy of Challan(s) / TR-7 for refund of excess HRA / overdrawn salary (Rs. ${inr(odSum(odEntries(t)))}) and adjustment, if any.` : "Refund / adjustment of overpayment of salary, if any.",
         "System-generated pay slip of the incumbent (month of submission).",
         `Declaration by ${declByLabel(t)}: court case / litigation / claim.`,
         `Declaration by ${declByLabel(t)}: outstanding Bank / Teachers' Credit Society loan.`,
@@ -2449,9 +2465,87 @@ function spouseRetiredText(t,c){
   return `${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} from ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))} and retired from service on ${c.spouseDor?fmtD(c.spouseDor,"dd-mm-yyyy"):blank("")}`;
 }
 function spouseNotInService(t){ return ["HOUSEWIFE","NOT IN SERVICE"].includes(t.spouseStatus); }
-function spouseHraChoice(t){ return (hasNoSpouse(t) || spouseNotInService(t)) ? "NO" : (t.declSpouseHra || "NO"); }
-/* Excess-HRA choice: if not chosen and no overdrawn amount is on record, treat as "No" (so no both-ways text is printed) */
-function excessHraChoice(t){ return t.declHraExcess || (Number(t.hraOverdrawn)>0 ? "" : "NO"); }
+function spouseHraDrawn(t){ return !(hasNoSpouse(t)||spouseNotInService(t)) && String(t.declSpouseHra||"").toUpperCase()!=="NOT DRAWN"; }
+function spouseHraChoice(t){ return spouseHraDrawn(t) ? "YES" : "NO"; }
+
+/* ---- HRA / Salary overdrawn: up to 3 entries (head, amount, challan, date, status) ---- */
+function odEntries(t){
+  const out=[];
+  for(let i=1;i<=3;i++){
+    const a=Number(t["od"+i+"Amount"])||0;
+    if(a>0){
+      const ch=String(t["od"+i+"Challan"]||"").trim(), dt=t["od"+i+"Date"]||"";
+      let st=String(t["od"+i+"Status"]||"").toUpperCase();
+      if(!st) st=(ch||dt)?"REFUNDED":"PENDING RECOVERY";
+      out.push({n:i,head:t["od"+i+"Head"]||"HRA",amt:a,challan:ch,date:dt,status:st});
+    }
+  }
+  if(!out.length && Number(t.hraOverdrawn)>0){
+    const ch=String(t.challanNoDate||"").trim();
+    out.push({n:1,head:"HRA",amt:Number(t.hraOverdrawn),challan:ch,date:"",status:ch?"REFUNDED":"PENDING RECOVERY",legacy:true});
+  }
+  return out;
+}
+function odRefunded(t){ return odEntries(t).filter(e=>e.status==="REFUNDED"); }
+function odPending(t){ return odEntries(t).filter(e=>e.status!=="REFUNDED"); }
+function odSum(a){ return a.reduce((x,e)=>x+e.amt,0); }
+function odHeadTxt(e){ return e.head==="HRA" ? "excess HRA" : e.head==="SALARY" ? "overdrawn salary" : "overdrawn allowance"; }
+function odItemTxt(e){ return `Rs. ${inr(e.amt)} (${odHeadTxt(e)})`; }
+function odRefTxt(e){
+  if(e.legacy) return `Challan / TR-7: ${e.challan?escapeHtml(e.challan):"__________"}`;
+  return `Challan / TR-7 No. ${e.challan?escapeHtml(e.challan):"__________"} dated ${e.date?fmtDate(e.date,"dd-mm-yyyy"):"__________"}`;
+}
+function odRefundedTxt(t){ return odRefunded(t).map(e=>`${odItemTxt(e)} refunded vide ${odRefTxt(e)}`).join("; "); }
+function odPendingTxt(t){ return odPending(t).map(e=>odItemTxt(e)).join("; "); }
+/* neutral sentence usable in declarations, certificates and letters */
+function odDeclSentence(t){
+  const R=odRefunded(t), P=odPending(t); let s="";
+  if(R.length) s+=`Excess / overdrawn amount${R.length>1?"s":""} ${R.length>1?"were":"was"} refunded: ${odRefundedTxt(t)}${R.length>1?` (total Rs. ${inr(odSum(R))})`:""}.`;
+  if(P.length) s+=(s?" ":"")+`Excess / overdrawn amount${P.length>1?"s":""} still pending recovery (to be recovered from gratuity): ${odPendingTxt(t)}.`;
+  return s;
+}
+function odPayCertHtml(t){
+  const g=t.gender, E=odEntries(t);
+  if(!E.length) return `${MrMrs(g)} <strong>${upper(blank(t.staffName))}</strong> had overdrawn an amount of Rs <strong>NIL</strong> on account of <strong>N.A.</strong> of which Rs. <strong>NIL</strong> shall be recovered up to the date of Superannuation leaving a balance of Rs. <strong>NIL</strong> as outstanding on the date of Superannuation to be covered from Gratuity.`;
+  const R=odRefunded(t), P=odPending(t);
+  const heads=[...new Set(E.map(e=>odHeadTxt(e)))].join(" / ");
+  return `${MrMrs(g)} <strong>${upper(blank(t.staffName))}</strong> had overdrawn an amount of Rs <strong>${inr(odSum(E))}</strong> on account of <strong>${heads}</strong> (${E.map(e=>`Rs. ${inr(e.amt)}`).join(" + ")}), of which Rs. <strong>${R.length?inr(odSum(R)):"NIL"}</strong> ${R.length?`has been refunded vide ${R.map(odRefTxt).join("; ")}`:"has been refunded"}${P.length?`, and Rs. <strong>${inr(odSum(P))}</strong> shall be recovered up to the date of Superannuation`:""}, leaving a balance of Rs. <strong>${P.length?inr(odSum(P)):"NIL"}</strong> as outstanding on the date of Superannuation ${P.length?"to be covered from Gratuity":"(no recovery pending)"}.`;
+}
+function odNoliaLines(t,roman){
+  const P=odPending(t), mk=i=>roman?["i.","ii.","iii."][i]:`${i+1}.`;
+  return [0,1,2].map(i=>{
+    const e=P[i];
+    if(roman) return e ? `${mk(i)} Rs <strong>${inr(e.amt)}</strong> for <strong>${odHeadTxt(e)}</strong><br>` : (i===0?`i. Rs <strong>NIL</strong> for <strong>N.A.</strong><br>`:`${mk(i)} Rs <strong>X</strong> for <strong>X</strong><br>`);
+    return e ? `${mk(i)} <strong>Rs. ${inr(e.amt)}</strong> for <strong>${odHeadTxt(e)}</strong><br>` : (i===0?`1. <strong>N.A.</strong> for <strong>N.A.</strong><br>`:`${mk(i)} <strong>X</strong> for <strong>X</strong><br>`);
+  }).join("\n            ");
+}
+function renderOdSummary(){
+  const E=odEntries(current), R=odRefunded(current), P=odPending(current);
+  let body;
+  if(!E.length) body=`<span style="color:#475569;">No HRA / salary overdrawn recorded.</span>`;
+  else if(!P.length) body=`<b style="color:#15803d;">&#10004; REFUNDED</b> &mdash; Rs. ${inr(odSum(R))} refunded (${R.length} entr${R.length>1?"ies":"y"}). No recovery pending.`;
+  else body=`<b style="color:#b91c1c;">&#9888; PENDING RECOVERY</b> &mdash; Rs. ${inr(odSum(P))} to be recovered from gratuity${R.length?`; Rs. ${inr(odSum(R))} already refunded`:""}.`;
+  return `<div class="sum-card" id="odSummary" style="max-width:520px;margin-top:8px;"><div class="lbl">HRA / Salary Overdrawn &mdash; Status</div><div class="val" style="font-size:14px;">${body}</div></div>`;
+}
+function updateOdSummary(){ const el=$("#odSummary"); if(el) el.outerHTML=renderOdSummary(); }
+function migrateOd(t){
+  if(!(Number(t.od1Amount)>0) && Number(t.hraOverdrawn)>0){
+    t.od1Head="HRA"; t.od1Amount=String(t.hraOverdrawn); t.od1Challan=String(t.challanNoDate||"");
+    t.od1Status=t.od1Challan?"REFUNDED":"PENDING RECOVERY"; t.hraOverdrawn=""; t.challanNoDate="";
+  }
+  if(!hasNoSpouse(t) && !spouseNotInService(t) && String(t.declSpouseHra||"").toUpperCase()!=="NOT DRAWN") t.declSpouseHra="DRAWN";
+}
+/* Excess-HRA choice: from the overdrawn entries when filled (pending = YES), else from the manual Yes/No */
+function excessHraChoice(t){ if(odEntries(t).length) return odPending(t).length?"YES":"NO"; return t.declHraExcess || "NO"; }
+
+function hraBothSentence(t,c,fp){
+  const g=t.gender, sg=g==="MALE"?"FEMALE":"MALE";
+  const rel=wifeHusband(g), my=fp?"my":hisHer(g), me=fp?"me":himHer(g), both=fp?"both of us":"both of them", spP=hisHer(sg);
+  const ret=t.spouseStatus==="RETIRED", dorTxt=c.spouseDor?` on ${fmtD(c.spouseDor,"dd-mm-yyyy")}`:"";
+  if(!spouseHraDrawn(t)) return `No House Rent Allowance ${ret?"was":"is or was"} drawn by ${my} ${rel} for the same period or on account of ${me}${ret?`, and none is drawn after ${spP} retirement`:""}.`;
+  if(ret) return `House Rent Allowance was drawn by ${my} ${rel} during ${spP} service (up to ${spP} retirement${dorTxt}) as well as by ${me} for the same period, and the HRA so drawn by ${both} is as per the Grant-in-Aid rules laid down and within the prescribed limit. No House Rent Allowance is drawn by ${my} ${rel} after ${spP} retirement, nor on account of ${me}.`;
+  return `House Rent Allowance is / was drawn by ${my} ${rel} for the period of ${spP} service as well as by ${me} for the same period, and the HRA so drawn by ${both} is as per the Grant-in-Aid rules laid down and within the prescribed limit.`;
+}
 
 /* --- Matched HRA declarations: Employee (first person) + HOI (third person) built from the SAME facts, so they always agree --- */
 function hraDeclItems(t,c,fp){
@@ -2484,27 +2578,26 @@ function hraDeclItems(t,c,fp){
     /* already covered in the item above */
   } else if(spouseNotInService(t)){
     items.push(`No House Rent Allowance is or was drawn by ${my} ${rel} for the same period or on account of ${me}, as ${my} ${rel} is not in service.`);
-  } else if(st==="RETIRED"){
-    items.push(declYN(spouseHraChoice(t),
-      `House Rent Allowance was ALSO drawn by ${my} ${rel} for the same period (during ${my} ${rel}'s service, before retirement${c.spouseDor?` on ${fmtD(c.spouseDor,"dd-mm-yyyy")}`:""})`,
-      `No House Rent Allowance was drawn by ${my} ${rel} for the same period or on account of ${me}, and none is drawn after ${my} ${rel}'s retirement`) + ".");
   } else {
-    items.push(declYN(spouseHraChoice(t),
-      `House Rent Allowance is / was ALSO drawn by ${my} spouse for the same period`,
-      `No House Rent Allowance is or was drawn by ${my} spouse for the same period or on account of ${me}`) + ".");
+    items.push(hraBothSentence(t,c,fp));
   }
   items.push(`The House Rent Allowance drawn by ${who} throughout ${my} service is as per the Grant-in-Aid rules and within the prescribed limit.`);
-  const amt = Number(t.hraOverdrawn)>0 ? ` of Rs. ${inr(t.hraOverdrawn)}` : "";
-  items.push(declYN(excessHraChoice(t),
-    `Excess / overdrawn HRA${amt} is pending recovery / refund from ${who}${t.challanNoDate?` (Challan / TR-7: ${escapeHtml(t.challanNoDate)})`:""}`,
-    `No excess / overdrawn HRA is pending recovery from ${who}${(Number(t.hraOverdrawn)>0 && t.challanNoDate)?`; the earlier excess HRA${amt} has been refunded vide ${escapeHtml(t.challanNoDate)}`:""}`) + ".");
+  const E=odEntries(t), R=odRefunded(t), P=odPending(t);
+  if(E.length){
+    let tx="";
+    if(R.length) tx+=`The excess / overdrawn amount${R.length>1?"s":""} of ${odRefundedTxt(t)} ha${R.length>1?"ve":"s"} been refunded by ${who}${R.length>1?` (total Rs. ${inr(odSum(R))})`:""}.`;
+    if(P.length) tx+=(tx?" ":"")+`The following amount${P.length>1?"s":""} ${P.length>1?"are":"is"} still pending recovery from ${who} and may be recovered from the gratuity: ${odPendingTxt(t)}.`;
+    else tx+=` No excess / overdrawn HRA or salary is pending recovery from ${who}.`;
+    items.push(tx);
+  } else {
+    items.push(declYN(excessHraChoice(t),
+      `Excess / overdrawn HRA is pending recovery / refund from ${who}`,
+      `No excess / overdrawn HRA is pending recovery from ${who}`) + ".");
+  }
   return items;
 }
 function hraDeclExtra(t){
-  const anyYes = [spouseHraChoice(t),excessHraChoice(t)].some(v=>String(v||"").toUpperCase()==="YES");
-  const unset = [spouseHraChoice(t),excessHraChoice(t)].some(v=>!v);
-  return (anyYes ? `<p>Details (period, amount, challan / TR-7 no. &amp; date): ${t.declHraDetails ? `<strong>${escapeHtml(t.declHraDetails)}</strong>` : "______________________________________________________________"}</p>` : ``)
-       + (unset ? `<p class="small">[Delete whichever is not applicable.]</p>` : ``);
+  return (String(excessHraChoice(t)).toUpperCase()==="YES" && !odEntries(t).length) ? `<p>Details (period, amount, challan / TR-7 no. &amp; date): ${t.declHraDetails ? `<strong>${escapeHtml(t.declHraDetails)}</strong>` : "______________________________________________________________"}</p>` : (t.declHraDetails ? `<p>Details: <strong>${escapeHtml(t.declHraDetails)}</strong></p>` : ``);
 }
 function docDECLHRA(t,c){
   return pageWrap(`
@@ -2791,6 +2884,7 @@ function fillSchoolFromDb(t){
 }
 function renderForm(){
   fillSchoolFromDb(current);
+  migrateOd(current);
   return SECTIONS.map(sec => `
     <fieldset>
       <legend>${sec.title}</legend>
@@ -2798,7 +2892,7 @@ function renderForm(){
         ${sec.fields.map(f => renderField(f)).join("")}
       </div>
     </fieldset>
-  `).join("") + renderLiveDorHint();
+  `).join("") + renderLiveDorHint() + renderOdSummary();
 }
 
 function renderLiveDorHint(){
@@ -2830,8 +2924,10 @@ function applyFieldRules(){
   const off = new Set();
   if(!["declCasePending","declPostLitigation","declClaimMatter"].some(k=>current[k]==="YES")) off.add("declCaseDetails");
   if(!["declBankLoan","declSocietyLoan"].some(k=>current[k]==="YES")) off.add("declLoanDetails");
-  if(!["declSpouseHra","declHraExcess"].some(k=>(k==="declSpouseHra"?spouseHraChoice(current):excessHraChoice(current))==="YES")) off.add("declHraDetails");
-  if(hasNoSpouse(current)) off.add("declSpouseHra");
+  if(excessHraChoice(current)!=="YES" || odEntries(current).length) off.add("declHraDetails");
+  if(hasNoSpouse(current) || spouseNotInService(current)) off.add("declSpouseHra");
+  for(let i=1;i<=3;i++){ if(!(Number(current["od"+i+"Amount"])>0)) ["Head","Challan","Date","Status"].forEach(k=>off.add("od"+i+k)); }
+  if(odEntries(current).length) off.add("declHraExcess");
   if(!isHoi) CHARGE_FIELDS.concat(ADMIN_FIELDS).forEach(f=>off.add(f));
   if(st !== "IN SERVICE" && st !== "RETIRED") SPOUSE_SERVICE_FIELDS.forEach(f=>off.add(f));
   if(st !== "RETIRED") off.add("spouseRetireDate");
@@ -2842,6 +2938,7 @@ function applyFieldRules(){
     const box = el.closest(".field");
     if(box) box.classList.toggle("is-disabled", dis);
   });
+  updateOdSummary();
 }
 
 function wireFormInputs(){
@@ -2949,7 +3046,7 @@ function renderDocs(){
   /* Enclosure D/E: ignore edits saved from the older (non-format) layout */
   if(edited && (activeDoc==="D" || activeDoc==="E") && edited.indexOf('data-fmt="encl-v3"') < 0) edited = null;
   /* Spouse / HRA documents: ignore saved edits made from the older wording ("no question for drawn…", both-ways Yes/No text) so the corrected auto text shows */
-  if(edited && ["HRAC","SB","HRAD","DECLHRA","EMPHRA"].includes(activeDoc) && /no question for drawn|ALSO drawn by|Delete whichever is not applicable/.test(edited)) edited = null;
+  if(edited && ["HRAC","SB","HRAD","DECLHRA","EMPHRA"].includes(activeDoc) && /no question for drawn|ALSO drawn by|Delete whichever is not applicable|No House Rent Allowance was drawn by|none is drawn after|HRA drawn by both of us during the period of overlapping/.test(edited)) edited = null;
   let html = edited || (activeRenderer ? activeRenderer(current, c) : "");
   const fonts = ["Lucida Bright","Lucida Sans","Times New Roman","Arial","Calibri","Cambria","Georgia","Verdana","Tahoma","Trebuchet MS","Courier New","Nirmala UI","Segoe UI","Garamond","Bookman Old Style","Century Gothic"];
   const sizes = [8,9,10,11,12,13,14,16,18,20,22,24,28,32,36,48];
