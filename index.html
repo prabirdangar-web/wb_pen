@@ -1834,7 +1834,7 @@ function docHRAD(t,c){
   } else if(["HOUSEWIFE","NOT IN SERVICE"].includes(stx)){
     bodyText = `my ${spRel} ${blank(proper(t.spouseName))} is not in service and was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / local body or Educational Institution; hence no HRA is or was drawn by my ${spRel} for the same period or on account of me. ${ownG}`;
   } else if(stx === "RETIRED"){
-    bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} served as ${spouseRetiredText(t,c)}. ${hraBothSentence(t,c,true)} ${ownG}`;
+    bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} served as ${spouseRetiredText(t,c)}. ${spouseNoEngageTxt(t)} ${hraBothSentence(t,c,true)} ${ownG}`;
   } else if(stx === "IN SERVICE" || !stx){
     bodyText = `my ${spRel} ${spTitle} ${blank(proper(t.spouseName))} is serving as ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))}, retiring on ${fmtD(c.spouseDor,"dd-mm-yyyy")}. ${hraBothSentence(t,c,true)} ${ownG}`;
   } else {
@@ -1885,7 +1885,7 @@ function docSBEmploymentCertText0(t,c){
     return `Certified that ${blank(proper(t.spouseName))}; ${wifeHusband(g)} of ${proper(t.staffName)} is serving / served to the post of ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under the ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))} and to be retired on ${fmtD(c.spouseDor,"dd-mm-yyyy")}. House Rent drawn by both of them is as per GA rules and within the prescribed limit throughout their service.`;
   }
   if(t.spouseStatus==="RETIRED"){
-    return `Certified that ${blank(proper(t.spouseName))}; ${wifeHusband(g)} of ${proper(t.staffName)} served as ${spouseRetiredText(t,c)}. House Rent drawn by both of them during the period of overlapping service was as per GA rules and within the prescribed limit. After retirement, no House Rent Allowance is or was drawn by ${blank(proper(t.spouseName))} for the same period or on account of ${himHer(g)}; HRA drawn by ${proper(t.staffName)} is as per Grant-in-Aid rules throughout ${hisHer(g)} service.`;
+    return `Certified that ${blank(proper(t.spouseName))}; ${wifeHusband(g)} of ${proper(t.staffName)} served as ${spouseRetiredText(t,c)}. ${spouseNoEngageTxt(t)} House Rent drawn by both of them during the period of overlapping service was as per GA rules and within the prescribed limit. After retirement, no House Rent Allowance is or was drawn by ${blank(proper(t.spouseName))} for the same period or on account of ${himHer(g)}; HRA drawn by ${proper(t.staffName)} is as per Grant-in-Aid rules throughout ${hisHer(g)} service.`;
   }
   const st = t.spouseStatus;
   const me = proper(t.staffName);
@@ -2464,6 +2464,10 @@ function spouseRetired(t){ return t.spouseStatus==="RETIRED"; }
 function spouseRetiredText(t,c){
   return `${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} from ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))} and retired from service on ${c.spouseDor?fmtD(c.spouseDor,"dd-mm-yyyy"):blank("")}`;
 }
+function spouseNoEngageTxt(t){
+  const sg = t.gender==="MALE" ? "FEMALE" : "MALE";
+  return `After retirement, ${heshe(sg)} is not in service and has not been engaged in any employment or service under the Government of India, any State Government, any Undertaking, statutory / local body, private concern or Educational Institution.`;
+}
 function spouseNotInService(t){ return ["HOUSEWIFE","NOT IN SERVICE"].includes(t.spouseStatus); }
 function spouseHraDrawn(t){ return !(hasNoSpouse(t)||spouseNotInService(t)) && String(t.declSpouseHra||"").toUpperCase()!=="NOT DRAWN"; }
 function spouseHraChoice(t){ return spouseHraDrawn(t) ? "YES" : "NO"; }
@@ -2495,12 +2499,12 @@ function odRefTxt(e){
   if(e.legacy) return `Challan / TR-7: ${e.challan?escapeHtml(e.challan):"__________"}`;
   return `Challan / TR-7 No. ${e.challan?escapeHtml(e.challan):"__________"} dated ${e.date?fmtDate(e.date,"dd-mm-yyyy"):"__________"}`;
 }
-function odRefundedTxt(t){ return odRefunded(t).map(e=>`${odItemTxt(e)} refunded vide ${odRefTxt(e)}`).join("; "); }
+function odRefundedTxt(t){ return odRefunded(t).map(e=>`${odItemTxt(e)} vide ${odRefTxt(e)}`).join("; "); }
 function odPendingTxt(t){ return odPending(t).map(e=>odItemTxt(e)).join("; "); }
 /* neutral sentence usable in declarations, certificates and letters */
 function odDeclSentence(t){
   const R=odRefunded(t), P=odPending(t); let s="";
-  if(R.length) s+=`Excess / overdrawn amount${R.length>1?"s":""} ${R.length>1?"were":"was"} refunded: ${odRefundedTxt(t)}${R.length>1?` (total Rs. ${inr(odSum(R))})`:""}.`;
+  if(R.length) s+=`Excess / overdrawn amount${R.length>1?"s":""} ${R.length>1?"were":"was"} refunded through challan: ${odRefundedTxt(t)}${R.length>1?` (total Rs. ${inr(odSum(R))})`:""}.`;
   if(P.length) s+=(s?" ":"")+`Excess / overdrawn amount${P.length>1?"s":""} still pending recovery (to be recovered from gratuity): ${odPendingTxt(t)}.`;
   return s;
 }
@@ -2560,7 +2564,7 @@ function hraDeclItems(t,c,fp){
   if(st==="IN SERVICE"){
     items.push(`${My} ${rel}, ${spT} ${blank(proper(t.spouseName))}, ${retired?"served":"is serving"} as ${blank(proper(t.spouseDesignation))} in ${blank(proper(t.spouseOffice))} under ${blank(proper(t.spouseDept))} since ${blank(fmtDate(t.spouseDoj,"dd-mm-yyyy"))}${c.spouseDor?` and is due to retire on ${fmtD(c.spouseDor,"dd-mm-yyyy")}`:""}.`);
   } else if(st==="RETIRED"){
-    items.push(`${My} ${rel}, ${spT} ${blank(proper(t.spouseName))}, served as ${spouseRetiredText(t,c)}. Since retirement ${heshe(g==="MALE"?"FEMALE":"MALE")} is not in service and draws no House Rent Allowance.`);
+    items.push(`${My} ${rel}, ${spT} ${blank(proper(t.spouseName))}, served as ${spouseRetiredText(t,c)}. ${spouseNoEngageTxt(t)}`);
   } else if(st==="HOUSEWIFE" || st==="NOT IN SERVICE"){
     items.push(`${My} ${rel}, ${blank(proper(t.spouseName))}, is not in service and was never engaged in any service under the Government of India, any State Government, any Undertaking, statutory / local body or Educational Institution.`);
   } else if(st==="UN MARRIED"){
@@ -2585,7 +2589,7 @@ function hraDeclItems(t,c,fp){
   const E=odEntries(t), R=odRefunded(t), P=odPending(t);
   if(E.length){
     let tx="";
-    if(R.length) tx+=`The excess / overdrawn amount${R.length>1?"s":""} of ${odRefundedTxt(t)} ha${R.length>1?"ve":"s"} been refunded by ${who}${R.length>1?` (total Rs. ${inr(odSum(R))})`:""}.`;
+    if(R.length) tx+=`The excess / overdrawn amount${R.length>1?"s":""} of ${odRefundedTxt(t)} ha${R.length>1?"ve":"s"} been refunded by ${who} through challan${R.length>1?` (total Rs. ${inr(odSum(R))})`:""}.`;
     if(P.length) tx+=(tx?" ":"")+`The following amount${P.length>1?"s":""} ${P.length>1?"are":"is"} still pending recovery from ${who} and may be recovered from the gratuity: ${odPendingTxt(t)}.`;
     else tx+=` No excess / overdrawn HRA or salary is pending recovery from ${who}.`;
     items.push(tx);
@@ -4760,6 +4764,7 @@ const CERT_DEFAULT = {
   name:"Mamata Singh Rakshit", rel:"wife of", spouse:"Ranjit Kumar Rakshit", status:"HOUSEWIFE",
   house:"141", village:"Dhadki", po:"Laulara", pblock:"", ps:"Puncha", psub:"", pdist:"Purulia", pin:"723151", state:"West Bengal",
   addrFree:"", signTitle:"Pradhan",
+  spDesig:"", spOffice:"", spDept:"", spDoj:"", spDor:"",
   mode:"SPOUSE", father:"", gender:"MALE", desig:"", school:""
 };
 let CERT = Object.assign({}, CERT_DEFAULT);
@@ -4771,7 +4776,7 @@ let CERT_LINK_NOTE = "";
 const CERT_TITLES = { GP:["Pradhan","Upa-Pradhan","Secretary"], MUN:["Chairman","Vice-Chairman","Executive Officer"] };
 
 function certRec(link){ return link==="__current" ? current : (allRecords||[]).find(r=>r.id===link); }
-function certSig(r){ return [r.id,r.staffName,r.gender,r.spouseName,r.spouseRelation,r.spouseStatus,r.selfSpouseAddress,r.designation,r.schoolName].join("|"); }
+function certSig(r){ return [r.id,r.staffName,r.gender,r.spouseName,r.spouseRelation,r.spouseStatus,r.selfSpouseAddress,r.designation,r.schoolName,r.spouseDesignation,r.spouseOffice,r.spouseDept,r.spouseDoj,r.spouseRetireDate,r.spouseDob].join("|"); }
 
 /* split "House No. : 141 Village & Post Office : X , Block : Y ..." into parts */
 function certParseAddr(raw){
@@ -4819,7 +4824,15 @@ function certApply(rec){
     CERT.spouse = proper(rec.staffName||"");
     CERT.rel = rel;
   }
-  CERT.status = sp==="NOT IN SERVICE" ? "NOT IN SERVICE" : "HOUSEWIFE";
+  CERT.status = sp==="NOT IN SERVICE" ? "NOT IN SERVICE" : (sp==="RETIRED" && !noSp ? "RETIRED" : "HOUSEWIFE");
+  ["spDesig","spOffice","spDept","spDoj","spDor"].forEach(k=>CERT[k]="");
+  if(CERT.status==="RETIRED"){
+    CERT.spDesig = proper(rec.spouseDesignation||""); CERT.spOffice = proper(rec.spouseOffice||""); CERT.spDept = proper(rec.spouseDept||"");
+    CERT.spDoj = rec.spouseDoj||"";
+    let rd = toDate(rec.spouseRetireDate);
+    if(!rd){ try{ rd = compute(rec).spouseDor; }catch(e){} }
+    if(rd) CERT.spDor = rd.getFullYear()+"-"+String(rd.getMonth()+1).padStart(2,"0")+"-"+String(rd.getDate()).padStart(2,"0");
+  }
   ["house","village","po","pblock","ps","psub","pdist","pin","state","addrFree"].forEach(k=>CERT[k]="");
   const a = certParseAddr(rec.selfSpouseAddress);
   const found = Object.keys(a).filter(k=>k!=="state").length;
@@ -4836,7 +4849,7 @@ function certApply(rec){
   if(noSp) CERT_LINK_NOTE = "Spouse status is “"+sp+"” — the certificate is auto-set for the employee’s own identity. Father’s / guardian’s name is not in the record; type it in the left panel.";
   else if(!rec.spouseName) CERT_LINK_NOTE = "This record has no spouse name yet — fill it in the Enter Data tab or here.";
   else if(sp==="IN SERVICE") CERT_LINK_NOTE = "⚠ This record shows the spouse is IN SERVICE. This certificate is only for a spouse who is not employed.";
-  else if(sp==="RETIRED") CERT_LINK_NOTE = "⚠ This record shows the spouse is RETIRED (earlier in service). This certificate is only for a spouse who was never employed — use the spouse employment & HRA certificate in the Documents tab instead.";
+  else if(sp==="RETIRED") CERT_LINK_NOTE = "Spouse is RETIRED — the certificate states the earlier service, the date of retirement and that the spouse has not been engaged in any employment / service after retirement. Check the retirement details in the left panel."+(CERT.spDor?"":" ⚠ Date of retirement is missing — fill it in.");
   else if(sp==="SEPARATED") CERT_LINK_NOTE = "⚠ Spouse status in the record is “"+sp+"”. Check that this certificate is needed.";
   else if(!rec.selfSpouseAddress) CERT_LINK_NOTE = "No address in the record — type it below.";
   certSave();
@@ -4870,13 +4883,15 @@ function certPageHtml(){
   const statusTxt = housewife ? "a <strong>housewife and is not in service</strong>" : "<strong>not in service</strong>";
   const title = c.signTitle || (CERT_TITLES[c.authType]||[])[0] || "";
   const selfMode = c.mode && c.mode!=="SPOUSE";
-  const subTitle = !selfMode ? "(Non-Employment Certificate)" : (c.mode==="UNMARRIED" ? "(Unmarried Certificate)" : (c.mode==="DIVORCED" ? "(Divorced Status Certificate)" : (c.gender==="FEMALE" ? "(Widow Certificate)" : "(Widower Certificate)")));
+  const retiredSp = !selfMode && c.status==="RETIRED";
+  const subTitle = !selfMode ? (retiredSp ? "(Non-Employment Certificate — Retired Spouse)" : "(Non-Employment Certificate)") : (c.mode==="UNMARRIED" ? "(Unmarried Certificate)" : (c.mode==="DIVORCED" ? "(Divorced Status Certificate)" : (c.gender==="FEMALE" ? "(Widow Certificate)" : "(Widower Certificate)")));
   const selfStatus = c.mode==="UNMARRIED" ? "<strong>unmarried</strong> and has no spouse as on date"
     : (c.mode==="DIVORCED" ? "<strong>divorced</strong> and has no spouse as on date"
     : `a <strong>${c.gender==="FEMALE"?"widow":"widower"}</strong> and has no spouse living`);
   const identity = (c.desig || c.school)
     ? ` The said person is the same ${c.desig?`<strong>${escapeHtml(c.desig)}</strong>`:"employee"}${c.school?` of <strong>${escapeHtml(c.school)}</strong>`:""}, and this certificate is issued to confirm ${his} identity and ${selfMode&&c.mode==="UNMARRIED"?"unmarried":"marital"} status for the purpose of ${his} pension / retirement papers.`
     : "";
+  const retiredTxt = `${pr} was formerly in service${c.spDesig?` as <strong>${escapeHtml(c.spDesig)}</strong>`:""}${c.spOffice?` in <strong>${escapeHtml(c.spOffice)}</strong>`:""}${c.spDept?` under <strong>${escapeHtml(c.spDept)}</strong>`:""}${c.spDoj?` from <strong>${certFmtDate(c.spDoj)}</strong>`:""} and <strong>retired from service on ${certFmtDate(c.spDor)}</strong>. After ${his} retirement, ${pr} is <strong>not in service</strong> and has <strong>not been engaged</strong> in any employment or service under any Government, private, or educational institution.`;
   const p1 = selfMode
     ? `This is to certify that <strong>${c.name?escapeHtml(c.name):"____________________"}</strong>, ${escapeHtml(c.rel)} <strong>${c.father?escapeHtml(c.father):"____________________"}</strong>, is a permanent resident of ${certAddress(c,gp)}, within the jurisdiction of this <strong>${authLabel}</strong>.`
     : null;
@@ -4899,7 +4914,7 @@ function certPageHtml(){
     </div>
     <p style="margin:0 0 6mm;"><strong>To Whom It May Concern</strong></p>
     <p style="text-align:justify;text-indent:14mm;margin:0 0 5mm;">${selfMode ? p1 : `This is to certify that <strong>${c.name?escapeHtml(c.name):"____________________"}</strong>, ${escapeHtml(c.rel)} <strong>${c.spouse?escapeHtml(c.spouse):"____________________"}</strong>, is a permanent resident of ${certAddress(c,gp)}, within the jurisdiction of this <strong>${authLabel}</strong>.`}</p>
-    <p style="text-align:justify;text-indent:14mm;margin:0 0 5mm;">${selfMode ? p2 : `On the basis of local enquiry and the records and knowledge available with this office, ${pr} is ${statusTxt}. ${Pr} has not been engaged in any employment or service under any Government, private, or educational institution, either before or after ${his} marriage.`}</p>
+    <p style="text-align:justify;text-indent:14mm;margin:0 0 5mm;">${selfMode ? p2 : `On the basis of local enquiry and the records and knowledge available with this office, ${retiredSp ? retiredTxt : `${pr} is ${statusTxt}. ${Pr} has not been engaged in any employment or service under any Government, private, or educational institution, either before or after ${his} marriage.`}`}</p>
     <p style="text-align:justify;text-indent:14mm;margin:0;">This certificate is issued on ${his} request for official purposes.</p>
     <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:38mm;">
       <div style="font-size:11.5pt;">Seal</div>
@@ -4983,7 +4998,13 @@ function renderCert(){
             <select data-cert="rel">${["wife of","husband of","daughter of","son of"].map(x=>`<option value="${x}" ${c.rel===x?"selected":""}>${x.replace(/^./,m=>m.toUpperCase())}</option>`).join("")}</select></div>
           ${certField("spouse","Name of spouse / father (employee)")}
           <div class="field"><label>Status</label>
-            <select data-cert="status"><option value="HOUSEWIFE" ${c.status==="HOUSEWIFE"?"selected":""}>Housewife (not in service)</option><option value="NOT IN SERVICE" ${c.status==="NOT IN SERVICE"?"selected":""}>Not in service</option></select></div>
+            <select data-cert="status"><option value="HOUSEWIFE" ${c.status==="HOUSEWIFE"?"selected":""}>Housewife (not in service)</option><option value="NOT IN SERVICE" ${c.status==="NOT IN SERVICE"?"selected":""}>Not in service</option><option value="RETIRED" ${c.status==="RETIRED"?"selected":""}>Retired (earlier in service; not engaged after retirement)</option></select></div>
+          ${c.status==="RETIRED" ? `
+          ${certField("spDesig","Designation held (before retirement)")}
+          ${certField("spOffice","Office / institution (last)")}
+          ${certField("spDept","Department")}
+          ${certField("spDoj","Date of joining service","date")}
+          ${certField("spDor","Date of retirement","date")}` : ""}
           `}
         </div>
       </fieldset>
@@ -5026,7 +5047,7 @@ function wireCert(){
         else { CERT.mode = chosen; CERT.name = proper(rec.staffName||""); CERT.rel = String(rec.gender).toUpperCase()==="FEMALE" ? "daughter of" : "son of"; }
         certSave(); render(); return;
       }
-      if(k==="gender"){ certSave(); upd(); return; }
+      if(k==="gender"||k==="status"){ certSave(); if(k==="status"){ render(); } else upd(); return; }
       certSave(); upd();
     });
   });
